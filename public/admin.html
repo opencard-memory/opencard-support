@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>OpenCard Support Admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232f5bff'/%3E%3Cstop offset='1' stop-color='%237c5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 34a18 18 0 0 1 36 0' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='9' y='32' width='10' height='16' rx='4' fill='%23fff'/%3E%3Crect x='45' y='32' width='10' height='16' rx='4' fill='%23fff'/%3E%3Cpath d='M50 47a9 9 0 0 1-9 8h-7' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/" aria-label="OpenCard Support">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="2" y="13" width="4" height="6" rx="1.6"/><rect x="18" y="13" width="4" height="6" rx="1.6"/><path d="M20 19a4 4 0 0 1-4 3h-3"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>OpenCard Support</strong>
+        <span class="brand-sub">Admin Console</span>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Main">
+      <a class="topnav-link" href="/">고객지원 포털 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<div class="admin-wrap">
+  <!-- Login -->
+  <section id="loginPanel" class="admin-panel">
+    <div class="card">
+      <h2>관리자 로그인</h2>
+      <p class="muted small" style="margin-top:-4px">OpenCard Support 관리자 토큰을 입력하세요. 토큰은 이 브라우저의 sessionStorage에만 보관됩니다.</p>
+      <form id="loginForm" class="admin-row" autocomplete="off">
+        <div class="field" style="flex:1 1 260px">
+          <label for="adminToken">관리자 토큰</label>
+          <input type="password" id="adminToken" name="token" placeholder="SUPPORT_ADMIN_TOKEN" autocomplete="off" style="width:100%;background:rgba(6,10,19,.6);border:1px solid var(--border-strong);border-radius:10px;color:var(--text);padding:9px 11px;font:inherit">
+        </div>
+        <button type="submit" class="btn primary" style="align-self:flex-end;height:40px">확인</button>
+      </form>
+      <p class="admin-msg" id="loginMsg"></p>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <div id="dash" class="hidden">
+    <section class="admin-panel">
+      <div class="card">
+        <div class="admin-row" style="justify-content:space-between;margin-top:0">
+          <div>
+            <h2 style="margin:0">문의 관리</h2>
+            <div class="muted small" id="metaLine">—</div>
+          </div>
+          <div class="admin-row" style="margin-top:0">
+            <button type="button" class="btn" id="reloadBtn">새로고침</button>
+            <button type="button" class="btn" id="logoutBtn">로그아웃</button>
+          </div>
+        </div>
+        <div class="admin-stats">
+          <div class="admin-stat"><span>전체</span><strong id="statTotal">0</strong></div>
+          <div class="admin-stat"><span>접수됨 (Open)</span><strong id="statOpen">0</strong></div>
+          <div class="admin-stat"><span>처리 중 (In Progress)</span><strong id="statProgress">0</strong></div>
+          <div class="admin-stat"><span>답변 완료 (Resolved)</span><strong id="statResolved">0</strong></div>
+        </div>
+        <div class="admin-msg" id="dashMsg"></div>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="card">
+        <div class="admin-toolbar">
+          <select id="filterStatus" aria-label="상태 필터">
+            <option value="all">전체 상태</option>
+            <option value="open">접수됨 (Open)</option>
+            <option value="in_progress">처리 중 (In Progress)</option>
+            <option value="resolved">답변 완료 (Resolved)</option>
+          </select>
+          <select id="filterCategory" aria-label="분류 필터">
+            <option value="all">전체 분류</option>
+          </select>
+          <input type="search" id="filterQuery" class="grow" placeholder="티켓 번호 · 제목 · 이름 · 이메일 · 내용 검색" aria-label="검색">
+        </div>
+        <div class="muted small" id="listCount" style="margin:8px 2px 10px"></div>
+        <div id="ticketList"><div class="empty-line">불러오는 중…</div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="/admin.js"></script>
+</body>
+</html>

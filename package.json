@@ -1,0 +1,11 @@
+{
+  "name": "opencard-support",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpenCard Support — support.opencard.uk (Cloudflare Workers + KV + Resend customer support portal)",
+  "license": "MIT",
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "deploy": "python3 scripts/deploy.py"
+  }
+}
