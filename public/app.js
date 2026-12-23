@@ -20,14 +20,15 @@
   var I18N = {
     ko: {
       docTitle: 'OpenCard Support — 도움말 센터 & 고객지원',
+      docTitleRecovery: '계정 복구 — OpenCard Support',
       brandSub: '도움말 센터 · 고객지원',
-      navFaq: '도움말', navNew: '문의 접수', navLookup: '문의 조회', navStatus: '서비스 상태 ↗',
+      navFaq: '도움말', navNew: '문의 접수', navLookup: '문의 조회', navRecovery: '계정 복구', navStatus: '서비스 상태 ↗',
       heroEyebrow: 'OpenCard Help Center',
       heroTitle: '무엇을 도와드릴까요?',
       heroSub: 'OpenCard 서비스에 대해 궁금한 점을 검색해 보거나, 해결이 안 되면 문의를 접수하세요. 접수한 문의는 티켓 번호로 진행 상황과 답변을 확인할 수 있어요.',
       searchPh: '질문 검색 (예: SSH, 2FA, API 키, 정기점검)',
       clear: '지우기',
-      ctaNew: '문의 접수하기', ctaLookup: '내 문의 조회', ctaStatus: '서비스 상태 확인 ↗',
+      ctaNew: '문의 접수하기', ctaLookup: '내 문의 조회', ctaRecovery: '계정 복구', ctaStatus: '서비스 상태 확인 ↗',
       statusTitle: '실시간 서비스 상태',
       statusChecking: 'status.opencard.uk에서 실시간 상태를 확인하고 있습니다…',
       statusOpen: 'status.opencard.uk 열기 ↗',
@@ -82,17 +83,67 @@
       lkSubmitted: '접수', lkUpdated: '최근 업데이트', lkCategory: '분류',
       stOpen: '접수됨', stInProgress: '처리 중', stResolved: '답변 완료',
       footerTerms: '이용약관', footerPrivacy: '개인정보처리방침',
+      lookupRecoveryLink: '이메일에 액세스할 수 없나요? 계정 복구 요청하기 →',
+      recEyebrow: 'Account Recovery',
+      recTitle: '계정 복구',
+      recHeroSub: '이메일에 접속할 수 없어 비밀번호를 재설정하지 못하나요? 원래 사용하던 이메일과 계정 정보를 보내 주시면 OpenCard 계정 기록과 대조해 본인 확인 후 복구를 도와드립니다.',
+      recGoAccount: 'account.opencard.uk 열기 ↗',
+      recBackHome: '도움말 센터로 돌아가기',
+      recStepsTitle: '진행 순서',
+      recStep1: '아래 본인 확인 정보를 최대한 자세히 적어 보내 주세요.',
+      recStep2: '접수되면 티켓 번호와 함께 회신 이메일로 접수 확인을 보내 드려요.',
+      recStep3: 'OpenCard 계정 기록(가입 경로·접속 기록·인스턴스 등)과 대조해 본인 확인을 진행해요.',
+      recStep4: '확인이 끝나면 회신 이메일로 복구 방법을 안내해 드립니다.',
+      recNoticeTitle: '안내',
+      recNotice1: '이메일에 접속할 수 있다면 account.opencard.uk의 비밀번호 재설정을 먼저 이용해 주세요.',
+      recNotice2: '본인 계정의 복구 목적으로만 요청해 주세요. 타인 계정으로 확인되면 처리되지 않아요.',
+      recNotice3: '정확한 정보를 보낼수록 더 빠르게 확인할 수 있어요. 기억나지 않는 항목은 “잘 모르겠음” 또는 “대략적으로” 적어 주세요.',
+      recNotice4: '입력하신 정보는 계정 복구 심사 목적으로만 사용됩니다.',
+      recFormTitle: '본인 확인 정보 입력',
+      recFormLead: '원래 사용하던 이메일과 현재 연락 가능한 회신 이메일을 정확히 적어 주세요. 회신 이메일로 접수 확인과 답변을 보내 드립니다.',
+      recAccountEmail: '원래 사용하던 이메일 (복구할 계정)',
+      recAccountEmailPh: 'you@example.com',
+      recAccountEmailHint: '비밀번호를 잊어버린 OpenCard 계정에 가입할 때 사용한 이메일이에요.',
+      recReplyEmail: '회신받을 이메일 (현재 연락 가능한 이메일)',
+      recReplyEmailPh: 'reply@example.com',
+      recReplyEmailHint: '원래 이메일에 접속할 수 없다면 다른 이메일을 적어 주세요. 접수 확인과 답변이 이 주소로 발송돼요.',
+      recPath: '가입한 경로',
+      recPathPh: '가입 경로를 선택해 주세요',
+      recPathHint: '가장 비슷한 경로를 선택해 주세요. 기억나지 않으면 “잘 모르겠음”을 골라 주세요.',
+      recCountry: '주로 사용하는 국가 / 최근 접속 국가',
+      recCountryPh: '예: 대한민국',
+      recCountryHint: '로그인 기록의 접속 국가와 대조해 본인 확인에 사용해요.',
+      recServices: '사용 중인 서비스 · 보유 인스턴스명',
+      recServicesPh: '예: OpenCard Web Cloud 인스턴스 my-server, OpenCard Message, AI Studio',
+      recServicesHint: 'Web Cloud 인스턴스 이름이 있으면 함께 적어 주세요.',
+      recTiming: '대략적인 가입/마지막 로그인 시기 및 추가 설명',
+      recOptional: '(선택)',
+      recTimingPh: '예: 2026년 12월쯤 가입했고 마지막 로그인은 12월 20일경이에요. …',
+      recTimingHint: '기억나는 대로 자유롭게 적어 주세요.',
+      recSubmit: '계정 복구 요청 보내기',
+      recPrivacyNote: '입력하신 원래 이메일·회신 이메일과 본인 확인 정보는 계정 복구 심사 목적으로만 사용됩니다.',
+      recErrAccountEmail: '원래 사용하던 이메일(복구할 계정)을 올바르게 입력해 주세요.',
+      recErrReplyEmail: '회신받을 이메일(현재 연락 가능한 이메일)을 올바르게 입력해 주세요.',
+      recErrPath: '가입한 경로를 선택해 주세요.',
+      recErrCountry: '주로 사용하는 국가 또는 최근 접속 국가를 입력해 주세요.',
+      recErrServices: '사용 중인 서비스나 보유 인스턴스명을 2자 이상 적어 주세요.',
+      recSuccessTitle: '계정 복구 요청이 접수되었습니다!',
+      recSuccessSub: '아래 티켓 번호를 꼭 저장해 두세요. 본인 확인이 끝나면 회신 이메일로 복구 방법을 안내해 드립니다.',
+      recSuccessEmailOk: '회신 이메일로 접수 확인 메일을 보냈어요. 받은편지함(스팸함 포함)을 확인해 주세요.',
+      recSuccessEmailFail: '요청은 저장되었지만 확인 메일 발송에 실패했어요. 아래 티켓 번호를 저장해 두시고 문의 조회를 이용해 주세요.',
+      recSuccessReplyTo: '회신 이메일',
     },
     en: {
       docTitle: 'OpenCard Support — Help Center & Customer Support',
+      docTitleRecovery: 'Account Recovery — OpenCard Support',
       brandSub: 'Help Center · Support',
-      navFaq: 'Help', navNew: 'New ticket', navLookup: 'Track ticket', navStatus: 'Status ↗',
+      navFaq: 'Help', navNew: 'New ticket', navLookup: 'Track ticket', navRecovery: 'Account Recovery', navStatus: 'Status ↗',
       heroEyebrow: 'OpenCard Help Center',
       heroTitle: 'How can we help?',
       heroSub: 'Search answers about OpenCard services, or open a support ticket if you still need help. With your ticket number you can follow its status and replies.',
       searchPh: 'Search questions (e.g. SSH, 2FA, API key, maintenance)',
       clear: 'Clear',
-      ctaNew: 'Submit a request', ctaLookup: 'Track my ticket', ctaStatus: 'Check service status ↗',
+      ctaNew: 'Submit a request', ctaLookup: 'Track my ticket', ctaRecovery: 'Account Recovery', ctaStatus: 'Check service status ↗',
       statusTitle: 'Live service status',
       statusChecking: 'Checking live status on status.opencard.uk…',
       statusOpen: 'Open status.opencard.uk ↗',
@@ -145,6 +196,55 @@
       lkSubmitted: 'Submitted', lkUpdated: 'Last update', lkCategory: 'Category',
       stOpen: 'Open', stInProgress: 'In Progress', stResolved: 'Resolved',
       footerTerms: 'Terms of Service', footerPrivacy: 'Privacy Policy',
+      lookupRecoveryLink: 'Can’t access your email? Request account recovery →',
+      recEyebrow: 'Account Recovery',
+      recTitle: 'Account Recovery',
+      recHeroSub: 'Can’t access your email to reset your password? Send us the email you originally used and a few details about your account. We will compare them with your OpenCard account records, verify ownership, and help you recover your account.',
+      recGoAccount: 'Open account.opencard.uk ↗',
+      recBackHome: 'Back to Help Center',
+      recStepsTitle: 'How it works',
+      recStep1: 'Fill in the verification details below as accurately as you can.',
+      recStep2: 'Once submitted, you will receive a ticket number and a confirmation at your reply email.',
+      recStep3: 'We compare the details with your OpenCard account records (sign-up route, sign-in history, instances, etc.) to verify ownership.',
+      recStep4: 'After verification, we will email recovery instructions to your reply email.',
+      recNoticeTitle: 'Please note',
+      recNotice1: 'If you can access your email, please try the password reset at account.opencard.uk first.',
+      recNotice2: 'Use this only to recover your own account. Requests that do not match the account owner cannot be processed.',
+      recNotice3: 'More accurate details mean faster verification. If you are unsure, choose “Not sure” or give your best estimate.',
+      recNotice4: 'The information you enter is used only to review your account recovery request.',
+      recFormTitle: 'Verification details',
+      recFormLead: 'Enter the email you originally used for your account and a reply email we can currently reach. Confirmation and replies go to the reply email.',
+      recAccountEmail: 'Email you originally used (account to recover)',
+      recAccountEmailPh: 'you@example.com',
+      recAccountEmailHint: 'The email address you signed up with for the OpenCard account you cannot access.',
+      recReplyEmail: 'Reply email (where we can currently reach you)',
+      recReplyEmailPh: 'reply@example.com',
+      recReplyEmailHint: 'If you cannot access the original email, enter another address. Confirmation and replies will be sent here.',
+      recPath: 'How did you sign up?',
+      recPathPh: 'Select a sign-up route',
+      recPathHint: 'Choose the closest option. Pick “Not sure” if you do not remember.',
+      recCountry: 'Main country / recent sign-in country',
+      recCountryPh: 'e.g. South Korea',
+      recCountryHint: 'Used to cross-check the sign-in country in your login history.',
+      recServices: 'Services in use · instance name(s)',
+      recServicesPh: 'e.g. OpenCard Web Cloud instance my-server, OpenCard Message, AI Studio',
+      recServicesHint: 'If you have a Web Cloud instance, include its name.',
+      recTiming: 'Approximate sign-up / last sign-in time and additional details',
+      recOptional: '(optional)',
+      recTimingPh: 'e.g. Signed up around December 2026, last signed in around Dec 20…',
+      recTimingHint: 'Share anything else you remember.',
+      recSubmit: 'Send account recovery request',
+      recPrivacyNote: 'The original email, reply email and verification details you enter are used only to review this recovery request.',
+      recErrAccountEmail: 'Enter a valid email for the account you want to recover.',
+      recErrReplyEmail: 'Enter a valid reply email we can currently reach.',
+      recErrPath: 'Select how you signed up.',
+      recErrCountry: 'Enter your main country or recent sign-in country.',
+      recErrServices: 'List the services or instance name(s) you use (at least 2 characters).',
+      recSuccessTitle: 'Your account recovery request has been received!',
+      recSuccessSub: 'Keep the ticket number below. Once ownership is verified, we will send recovery instructions to your reply email.',
+      recSuccessEmailOk: 'A confirmation email has been sent to your reply email. Check your inbox and spam folder.',
+      recSuccessEmailFail: 'The request was saved, but the confirmation email could not be sent. Keep the ticket number below and use ticket lookup.',
+      recSuccessReplyTo: 'Reply email',
     },
   };
 
@@ -172,6 +272,7 @@
   }
   function catById(id) {
     for (var i = 0; i < DATA.categories.length; i++) if (DATA.categories[i].id === id) return DATA.categories[i];
+    if (id === 'account-recovery') return { id: id, name: '계정 복구 · 본인 확인', nameEn: 'Account Recovery · Verification' };
     return { id: id, name: id, nameEn: id };
   }
   function catName(id) { var c = catById(id); return lang === 'en' ? (c.nameEn || c.name) : c.name; }
@@ -188,6 +289,21 @@
     api: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="3.5"/><path d="m10 13 8.5-8.5M14 6l4 4M17 3l4 4"/></svg>',
     status: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 5 12 2.5-6h6"/></svg>',
     other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 1 1 4.2 2.5c-.9.5-1.4 1-1.4 2"/><path d="M12 17.2h.01"/></svg>',
+  };
+
+  var RECOVERY_PATHS = [
+    { id: 'one', ko: 'OpenCard One 직접 가입', en: 'Signed up directly on OpenCard One' },
+    { id: 'google', ko: 'Google 로그인', en: 'Google sign-in' },
+    { id: 'web_cloud', ko: '기존 OpenCard Web Cloud', en: 'Legacy OpenCard Web Cloud' },
+    { id: 'joygonews', ko: '기존 조이고뉴스 2', en: 'Legacy JoyGoNews 2' },
+    { id: 'jega_tv', ko: '기존 JEGA TV', en: 'Legacy JEGA TV' },
+    { id: 'message', ko: '기존 OpenCard Message', en: 'Legacy OpenCard Message' },
+    { id: 'unknown', ko: '잘 모르겠음', en: 'Not sure' },
+  ];
+
+  var COUNTRY_SUGGESTIONS = {
+    ko: ['대한민국', '미국', '영국', '일본', '캐나다', '호주', '중국', '대만', '홍콩', '독일', '프랑스', '싱가포르', '인도', '베트남', '필리핀', '태국', '인도네시아', '말레이시아', '브라질', '멕시코', '스페인', '이탈리아', '네덜란드', '스웨덴', '폴란드', '러시아', '아랍에미리트', '뉴질랜드', '아일랜드', '스위스'],
+    en: ['South Korea', 'United States', 'United Kingdom', 'Japan', 'Canada', 'Australia', 'China', 'Taiwan', 'Hong Kong', 'Germany', 'France', 'Singapore', 'India', 'Vietnam', 'Philippines', 'Thailand', 'Indonesia', 'Malaysia', 'Brazil', 'Mexico', 'Spain', 'Italy', 'Netherlands', 'Sweden', 'Poland', 'Russia', 'United Arab Emirates', 'New Zealand', 'Ireland', 'Switzerland'],
   };
 
   /* ---------- Search index ---------- */
@@ -406,6 +522,85 @@
       var found = false;
       for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === prev) found = true;
       sel.value = found ? prev : (sel.options.length ? sel.options[0].value : '');
+    }
+  }
+
+  function buildRecoveryPathSelect() {
+    var sel = $('recPath');
+    if (!sel) return;
+    var prev = sel.value;
+    sel.innerHTML = '';
+    var ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = t('recPathPh');
+    sel.appendChild(ph);
+    RECOVERY_PATHS.forEach(function (p) {
+      var o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = lang === 'en' ? p.en : p.ko;
+      sel.appendChild(o);
+    });
+    sel.value = prev || '';
+  }
+
+  function buildCountryList() {
+    var dl = $('recCountryList');
+    if (!dl) return;
+    dl.innerHTML = '';
+    (COUNTRY_SUGGESTIONS[lang] || COUNTRY_SUGGESTIONS.ko).forEach(function (c) {
+      var o = document.createElement('option');
+      o.value = c;
+      dl.appendChild(o);
+    });
+  }
+
+  /* ---------- Tabs / views (Home & Account Recovery) ---------- */
+  var currentView = 'home';
+
+  function updateDocTitle() {
+    document.title = currentView === 'recovery' ? t('docTitleRecovery') : t('docTitle');
+  }
+
+  function updateViewUI() {
+    var rec = currentView === 'recovery';
+    if (rec) document.documentElement.setAttribute('data-tab', 'recovery');
+    else document.documentElement.removeAttribute('data-tab');
+    document.querySelectorAll('.topnav-link[data-nav-primary]').forEach(function (a) {
+      var primary = a.getAttribute('data-nav-primary');
+      if ((primary === 'recovery' && rec) || (primary === 'home' && !rec)) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    updateDocTitle();
+  }
+
+  function buildViewUrl(view, hash) {
+    var params = new URLSearchParams(location.search);
+    var langParam = params.get('lang');
+    var emailParam = params.get('email');
+    var q = new URLSearchParams();
+    if (langParam === 'ko' || langParam === 'en') q.set('lang', langParam);
+    if (view === 'recovery') {
+      q.set('tab', 'recovery');
+      if (emailParam) q.set('email', emailParam);
+    }
+    var qs = q.toString();
+    var url = location.pathname + (qs ? '?' + qs : '');
+    if (hash) url += '#' + hash;
+    return url;
+  }
+
+  function showView(view, opts) {
+    opts = opts || {};
+    currentView = view === 'recovery' ? 'recovery' : 'home';
+    updateViewUI();
+    if (opts.push !== false) {
+      try { history.pushState({ view: currentView }, '', buildViewUrl(currentView, opts.hash || '')); } catch (e) { /* ignore */ }
+    }
+    if (currentView === 'recovery') {
+      window.scrollTo({ top: 0, behavior: opts.smooth ? 'smooth' : 'auto' });
+    } else if (opts.scrollTo) {
+      var el = $(opts.scrollTo);
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: opts.smooth ? 'smooth' : 'auto', block: 'start' });
     }
   }
 
@@ -653,12 +848,131 @@
     lkForm.addEventListener('submit', function (ev) { ev.preventDefault(); doLookup(); });
   }
 
+  /* ---------- Account recovery form ---------- */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var recTimingEl = $('recTiming');
+  function updateRecTimingCount() {
+    var el = $('recTimingCount');
+    if (el && recTimingEl) el.textContent = String(recTimingEl.value.length);
+  }
+  if (recTimingEl) recTimingEl.addEventListener('input', updateRecTimingCount);
+
+  function renderRecoverySuccess(ticket, emailInfo, replyEmail, container) {
+    container.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'ticket-box success';
+    box.innerHTML =
+      '<div class="ticket-head"><span class="badge ok">' + esc(t('stOpen')) + '</span><span class="ticket-no">' + esc(ticket.no) + '</span>' +
+      '<button type="button" class="copy-btn" data-copy="' + esc(ticket.no) + '">' + esc(t('copyNo')) + '</button></div>' +
+      '<div style="font-size:16px;font-weight:800;letter-spacing:-0.02em;margin:2px 0 4px">' + esc(t('recSuccessTitle')) + '</div>' +
+      '<p class="ticket-note" style="margin:0 0 6px">' + esc(t('recSuccessSub')) + '</p>' +
+      '<p class="ticket-note" style="margin:0 0 4px;color:' + (emailInfo && emailInfo.confirmation ? '#86efac' : '#fcd34d') + '">' +
+      esc(emailInfo && emailInfo.confirmation ? t('recSuccessEmailOk') : t('recSuccessEmailFail')) + '</p>' +
+      '<p class="ticket-note" style="margin:0 0 8px">' + esc(t('recSuccessReplyTo')) + ': <b>' + esc(replyEmail) + '</b></p>' +
+      '<div class="ticket-meta"><span>' + esc(catName(ticket.category)) + '</span><span>' + esc(ticket.subject) + '</span></div>' +
+      '<div style="margin-top:12px"><button type="button" class="btn" id="recGoLookupBtn">' + esc(t('successLookupBtn')) + '</button></div>';
+    container.appendChild(box);
+    var go = $('recGoLookupBtn');
+    if (go) go.addEventListener('click', function () {
+      $('lkNo').value = ticket.no;
+      $('lkEmail').value = replyEmail || '';
+      showView('home', { push: true, hash: 'lookup', scrollTo: 'lookup' });
+      doLookup();
+    });
+  }
+
+  var recForm = $('recoveryForm');
+  if (recForm) {
+    recForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var payload = {
+        accountEmail: ($('recAccountEmail').value || '').trim(),
+        replyEmail: ($('recReplyEmail').value || '').trim(),
+        signupPath: $('recPath').value,
+        country: ($('recCountry').value || '').trim(),
+        services: ($('recServices').value || '').trim(),
+        timing: ($('recTiming').value || '').trim(),
+        website: $('recWebsite').value,
+        lang: lang,
+      };
+      if (!EMAIL_RE.test(payload.accountEmail)) { showMsg('recMsg', t('recErrAccountEmail'), false); $('recAccountEmail').focus(); return; }
+      if (!EMAIL_RE.test(payload.replyEmail)) { showMsg('recMsg', t('recErrReplyEmail'), false); $('recReplyEmail').focus(); return; }
+      if (!payload.signupPath) { showMsg('recMsg', t('recErrPath'), false); $('recPath').focus(); return; }
+      if (payload.country.length < 2) { showMsg('recMsg', t('recErrCountry'), false); $('recCountry').focus(); return; }
+      if (payload.services.length < 2) { showMsg('recMsg', t('recErrServices'), false); $('recServices').focus(); return; }
+      showMsg('recMsg', '', true);
+      $('recResult').innerHTML = '';
+      setLoading('recSubmit', true);
+      fetch('/api/recovery', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; });
+      }).then(function (res) {
+        setLoading('recSubmit', false);
+        if (res.j && res.j.ok) {
+          var reply = payload.replyEmail;
+          renderRecoverySuccess(res.j.ticket, res.j.email, reply, $('recResult'));
+          recForm.reset();
+          buildRecoveryPathSelect();
+          updateRecTimingCount();
+          showMsg('recMsg', '', true);
+          if ($('recResult').scrollIntoView) $('recResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          var code = res.j && res.j.code;
+          var map = { invalid_account_email: 'recErrAccountEmail', invalid_reply_email: 'recErrReplyEmail', invalid_signup_path: 'recErrPath', country_required: 'recErrCountry', services_required: 'recErrServices', rate_limited: 'errRate' };
+          showMsg('recMsg', t(map[code] || 'errGeneric'), false);
+        }
+      }).catch(function () {
+        setLoading('recSubmit', false);
+        showMsg('recMsg', t('errNetwork'), false);
+      });
+    });
+  }
+
   /* ---------- Copy buttons (delegated) ---------- */
   document.addEventListener('click', function (ev) {
     var tEl = ev.target;
     if (!tEl || !tEl.getAttribute) return;
     var val = tEl.getAttribute('data-copy');
     if (val) copyText(val, tEl);
+  });
+
+  /* ---------- Top nav / view links ---------- */
+  document.addEventListener('click', function (ev) {
+    var target = ev.target && ev.target.closest ? ev.target.closest('a[data-view-link]') : null;
+    if (!target) return;
+    ev.preventDefault();
+    var view = target.getAttribute('data-view-link');
+    var wasHome = currentView === 'home';
+    if (view === 'recovery') {
+      showView('recovery', { push: true, smooth: wasHome });
+    } else {
+      var hash = target.getAttribute('data-scroll') || '';
+      if (!hash) {
+        var href = target.getAttribute('href') || '';
+        var idx = href.indexOf('#');
+        if (idx >= 0) hash = href.slice(idx + 1);
+      }
+      showView('home', { push: true, hash: hash, scrollTo: hash, smooth: wasHome });
+      if (!hash) window.scrollTo({ top: 0, behavior: wasHome ? 'smooth' : 'auto' });
+    }
+  });
+
+  window.addEventListener('popstate', function () {
+    var params = null;
+    try { params = new URLSearchParams(location.search); } catch (e) { /* ignore */ }
+    var view = params && params.get('tab') === 'recovery' ? 'recovery' : 'home';
+    showView(view, { push: false });
+    if (view === 'home' && location.hash) {
+      setTimeout(function () {
+        try {
+          var el = document.querySelector(location.hash);
+          if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+        } catch (e) { /* ignore */ }
+      }, 0);
+    }
   });
 
   /* ---------- Search box ---------- */
@@ -690,7 +1004,7 @@
   /* ---------- Language switching ---------- */
   function applyI18n() {
     document.documentElement.lang = lang;
-    document.title = t('docTitle');
+    updateDocTitle();
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var k = el.getAttribute('data-i18n');
       var v = t(k);
@@ -705,10 +1019,13 @@
       b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
     });
     buildCategorySelect();
+    buildRecoveryPathSelect();
+    buildCountryList();
     renderTiles();
     renderChips();
     renderFaq();
     updateMsgCount();
+    updateRecTimingCount();
     loadStatus();
   }
 
@@ -726,16 +1043,23 @@
   buildIndex();
   try {
     var params = new URLSearchParams(location.search);
+    var tabParam = params.get('tab');
+    if (tabParam === 'recovery') currentView = 'recovery';
+    var emailParam = params.get('email');
+    if (emailParam && $('recAccountEmail')) $('recAccountEmail').value = String(emailParam).trim().slice(0, 254);
     var noParam = params.get('no');
     if (noParam) {
       $('lkNo').value = String(noParam).toUpperCase();
-      setTimeout(function () {
-        var lk = $('lookup');
-        if (lk && lk.scrollIntoView) lk.scrollIntoView({ block: 'start' });
-      }, 150);
+      if (currentView === 'home') {
+        setTimeout(function () {
+          var lk = $('lookup');
+          if (lk && lk.scrollIntoView) lk.scrollIntoView({ block: 'start' });
+        }, 150);
+      }
     }
     var catParam = params.get('cat');
     if (catParam && DATA.categories.some(function (c) { return c.id === catParam; })) curCat = catParam;
   } catch (e) { /* ignore */ }
   applyI18n();
+  updateViewUI();
 })();

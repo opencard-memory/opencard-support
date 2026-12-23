@@ -24,6 +24,14 @@
 <meta name="twitter:description" content="OpenCard 도움말 센터 & 고객지원 — FAQ, 문의 접수, 티켓 조회">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232f5bff'/%3E%3Cstop offset='1' stop-color='%237c5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 34a18 18 0 0 1 36 0' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='9' y='32' width='10' height='16' rx='4' fill='%23fff'/%3E%3Crect x='45' y='32' width='10' height='16' rx='4' fill='%23fff'/%3E%3Cpath d='M50 47a9 9 0 0 1-9 8h-7' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/styles.css">
+<script>
+(function () {
+  try {
+    var tab = new URLSearchParams(location.search).get('tab');
+    if (tab === 'recovery') document.documentElement.setAttribute('data-tab', 'recovery');
+  } catch (e) { /* ignore */ }
+})();
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -93,20 +101,24 @@
         <span class="brand-sub" data-i18n="brandSub">도움말 센터 · 고객지원</span>
       </span>
     </a>
-    <nav class="topnav" aria-label="Main">
-      <a class="topnav-link" href="#faq" data-i18n="navFaq">도움말</a>
-      <a class="topnav-link" href="#new" data-i18n="navNew">문의 접수</a>
-      <a class="topnav-link" href="#lookup" data-i18n="navLookup">문의 조회</a>
-      <a class="topnav-link" href="https://status.opencard.uk" target="_blank" rel="noopener" data-i18n="navStatus">서비스 상태 ↗</a>
+    <div class="topbar-right">
+      <nav class="topnav" aria-label="Main">
+        <a class="topnav-link" href="#faq" data-view-link="home" data-scroll="faq" data-nav-primary="home" aria-current="page" data-i18n="navFaq">도움말</a>
+        <a class="topnav-link" href="#new" data-view-link="home" data-scroll="new" data-i18n="navNew">문의 접수</a>
+        <a class="topnav-link" href="#lookup" data-view-link="home" data-scroll="lookup" data-i18n="navLookup">문의 조회</a>
+        <a class="topnav-link" href="?tab=recovery" data-view-link="recovery" data-nav-primary="recovery" data-i18n="navRecovery">계정 복구</a>
+        <a class="topnav-link" href="https://status.opencard.uk" target="_blank" rel="noopener" data-i18n="navStatus">서비스 상태 ↗</a>
+      </nav>
       <div class="lang-switch" role="group" aria-label="Language / 언어">
         <button type="button" data-lang="ko" aria-pressed="true">KO</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
-    </nav>
+    </div>
   </div>
 </header>
 
 <main class="wrap" id="top">
+<div id="homeView" data-view="home">
   <section class="card hero" aria-labelledby="heroTitle">
     <div class="hero-eyebrow" data-i18n="heroEyebrow">OpenCard Help Center</div>
     <h1 id="heroTitle" data-i18n="heroTitle">무엇을 도와드릴까요?</h1>
@@ -119,6 +131,7 @@
     <div class="hero-actions">
       <a class="btn primary" href="#new"><span data-i18n="ctaNew">문의 접수하기</span></a>
       <a class="btn" href="#lookup"><span data-i18n="ctaLookup">내 문의 조회</span></a>
+      <a class="btn" href="?tab=recovery" data-view-link="recovery"><span data-i18n="ctaRecovery">계정 복구</span></a>
       <a class="btn" href="https://status.opencard.uk" target="_blank" rel="noopener"><span data-i18n="ctaStatus">서비스 상태 확인 ↗</span></a>
     </div>
   </section>
@@ -217,8 +230,97 @@
       </form>
       <p class="form-msg" id="lkMsg" role="status" aria-live="polite"></p>
       <div class="ticket-result" id="lkResult" aria-live="polite"></div>
+      <p class="fine"><a href="?tab=recovery" data-view-link="recovery" data-i18n="lookupRecoveryLink">이메일에 액세스할 수 없나요? 계정 복구 요청하기 →</a></p>
     </div>
   </section>
+</div>
+
+<div id="recoveryView" data-view="recovery">
+  <section class="card hero rec-hero" aria-labelledby="recTitle">
+    <div class="hero-eyebrow" data-i18n="recEyebrow">Account Recovery</div>
+    <h1 id="recTitle" data-i18n="recTitle">계정 복구</h1>
+    <p class="hero-sub" data-i18n="recHeroSub">이메일에 접속할 수 없어 비밀번호를 재설정하지 못하나요? 원래 사용하던 이메일과 계정 정보를 보내 주시면 OpenCard 계정 기록과 대조해 본인 확인 후 복구를 도와드립니다.</p>
+    <div class="hero-actions">
+      <a class="btn" href="https://account.opencard.uk" target="_blank" rel="noopener"><span data-i18n="recGoAccount">account.opencard.uk 열기 ↗</span></a>
+      <a class="btn" href="/" data-view-link="home"><span data-i18n="recBackHome">도움말 센터로 돌아가기</span></a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="rec-info-grid">
+      <div class="card rec-info">
+        <h2 data-i18n="recStepsTitle">진행 순서</h2>
+        <ol class="rec-steps">
+          <li data-i18n="recStep1">아래 본인 확인 정보를 최대한 자세히 적어 보내 주세요.</li>
+          <li data-i18n="recStep2">접수되면 티켓 번호와 함께 회신 이메일로 접수 확인을 보내 드려요.</li>
+          <li data-i18n="recStep3">OpenCard 계정 기록(가입 경로·접속 기록·인스턴스 등)과 대조해 본인 확인을 진행해요.</li>
+          <li data-i18n="recStep4">확인이 끝나면 회신 이메일로 복구 방법을 안내해 드립니다.</li>
+        </ol>
+      </div>
+      <div class="card rec-info rec-note-card">
+        <h2 data-i18n="recNoticeTitle">안내</h2>
+        <ul class="rec-list">
+          <li data-i18n="recNotice1">이메일에 접속할 수 있다면 account.opencard.uk의 비밀번호 재설정을 먼저 이용해 주세요.</li>
+          <li data-i18n="recNotice2">본인 계정의 복구 목적으로만 요청해 주세요. 타인 계정으로 확인되면 처리되지 않아요.</li>
+          <li data-i18n="recNotice3">정확한 정보를 보낼수록 더 빠르게 확인할 수 있어요. 기억나지 않는 항목은 '잘 모르겠음' 또는 '대략적으로' 적어 주세요.</li>
+          <li data-i18n="recNotice4">입력하신 정보는 계정 복구 심사 목적으로만 사용됩니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="recoveryPanel">
+    <div class="card panel-card">
+      <h2 data-i18n="recFormTitle">본인 확인 정보 입력</h2>
+      <p class="lead" data-i18n="recFormLead">원래 사용하던 이메일과 현재 연락 가능한 회신 이메일을 정확히 적어 주세요. 회신 이메일로 접수 확인과 답변을 보내 드립니다.</p>
+      <form id="recoveryForm" class="form-grid" novalidate autocomplete="on">
+        <div class="field">
+          <label for="recAccountEmail"><span data-i18n="recAccountEmail">원래 사용하던 이메일 (복구할 계정)</span><span class="req">*</span></label>
+          <input type="email" id="recAccountEmail" name="accountEmail" inputmode="email" maxlength="254" autocomplete="off" data-i18n-ph="recAccountEmailPh" placeholder="you@example.com">
+          <div class="hint"><span data-i18n="recAccountEmailHint">비밀번호를 잊어버린 OpenCard 계정에 가입할 때 사용한 이메일이에요.</span></div>
+        </div>
+        <div class="field">
+          <label for="recReplyEmail"><span data-i18n="recReplyEmail">회신받을 이메일 (현재 연락 가능한 이메일)</span><span class="req">*</span></label>
+          <input type="email" id="recReplyEmail" name="replyEmail" inputmode="email" maxlength="254" autocomplete="email" data-i18n-ph="recReplyEmailPh" placeholder="reply@example.com">
+          <div class="hint"><span data-i18n="recReplyEmailHint">원래 이메일에 접속할 수 없다면 다른 이메일을 적어 주세요. 접수 확인과 답변이 이 주소로 발송돼요.</span></div>
+        </div>
+        <div class="field">
+          <label for="recPath"><span data-i18n="recPath">가입한 경로</span><span class="req">*</span></label>
+          <select id="recPath" name="signupPath"></select>
+          <div class="hint"><span data-i18n="recPathHint">가장 비슷한 경로를 선택해 주세요. 기억나지 않으면 '잘 모르겠음'을 골라 주세요.</span></div>
+        </div>
+        <div class="field">
+          <label for="recCountry"><span data-i18n="recCountry">주로 사용하는 국가 / 최근 접속 국가</span><span class="req">*</span></label>
+          <input type="text" id="recCountry" name="country" maxlength="120" list="recCountryList" autocomplete="country-name" data-i18n-ph="recCountryPh" placeholder="예: 대한민국">
+          <datalist id="recCountryList"></datalist>
+          <div class="hint"><span data-i18n="recCountryHint">로그인 기록의 접속 국가와 대조해 본인 확인에 사용해요.</span></div>
+        </div>
+        <div class="field full">
+          <label for="recServices"><span data-i18n="recServices">사용 중인 서비스 · 보유 인스턴스명</span><span class="req">*</span></label>
+          <textarea id="recServices" name="services" class="short" maxlength="2000" data-i18n-ph="recServicesPh" placeholder="예: OpenCard Web Cloud 인스턴스 my-server, OpenCard Message, AI Studio"></textarea>
+          <div class="hint"><span data-i18n="recServicesHint">Web Cloud 인스턴스 이름이 있으면 함께 적어 주세요.</span></div>
+        </div>
+        <div class="field full">
+          <label for="recTiming"><span data-i18n="recTiming">대략적인 가입/마지막 로그인 시기 및 추가 설명</span> <span class="opt" data-i18n="recOptional">(선택)</span></label>
+          <textarea id="recTiming" name="timing" maxlength="3000" data-i18n-ph="recTimingPh" placeholder="예: 2026년 12월쯤 가입했고 마지막 로그인은 12월 20일경이에요. …"></textarea>
+          <div class="hint"><span data-i18n="recTimingHint">기억나는 대로 자유롭게 적어 주세요.</span><span><span id="recTimingCount">0</span> / 3000</span></div>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="recWebsite">Website</label>
+          <input type="text" id="recWebsite" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="field full">
+          <div class="form-actions">
+            <button type="submit" class="btn primary" id="recSubmit"><span class="spinner" aria-hidden="true"></span><span data-i18n="recSubmit">계정 복구 요청 보내기</span></button>
+            <span class="fine" data-i18n="recPrivacyNote">입력하신 원래 이메일·회신 이메일과 본인 확인 정보는 계정 복구 심사 목적으로만 사용됩니다.</span>
+          </div>
+          <p class="form-msg" id="recMsg" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="ticket-result" id="recResult" aria-live="polite"></div>
+    </div>
+  </section>
+</div>
 </main>
 
 <footer>

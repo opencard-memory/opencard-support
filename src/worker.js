@@ -28,6 +28,7 @@ const TICKET_RE = /^OC-\d{6}-[0-9A-F]{4}$/;
 
 const CATEGORIES = [
   { id: "account", name: "OpenCard One · 계정/보안", nameEn: "OpenCard One · Account & Security" },
+  { id: "account-recovery", name: "계정 복구 · 본인 확인", nameEn: "Account Recovery · Verification" },
   { id: "cloud", name: "OpenCard Cloud · 컨테이너/SSH", nameEn: "OpenCard Cloud · Containers & SSH" },
   { id: "ai", name: "OpenCard AI · AI Studio", nameEn: "OpenCard AI · AI Studio" },
   { id: "api", name: "OpenCard API · 요금제", nameEn: "OpenCard API · Pricing" },
@@ -35,6 +36,20 @@ const CATEGORIES = [
   { id: "other", name: "기타 · 버그/제안", nameEn: "Other · Bugs & Ideas" },
 ];
 const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+
+const RECOVERY_PATHS = [
+  { id: "one", ko: "OpenCard One 직접 가입", en: "Signed up directly on OpenCard One" },
+  { id: "google", ko: "Google 로그인", en: "Google sign-in" },
+  { id: "web_cloud", ko: "기존 OpenCard Web Cloud", en: "Legacy OpenCard Web Cloud" },
+  { id: "joygonews", ko: "기존 조이고뉴스 2", en: "Legacy JoyGoNews 2" },
+  { id: "jega_tv", ko: "기존 JEGA TV", en: "Legacy JEGA TV" },
+  { id: "message", ko: "기존 OpenCard Message", en: "Legacy OpenCard Message" },
+  { id: "unknown", ko: "잘 모르겠음", en: "Not sure" },
+];
+const RECOVERY_PATH_BY_ID = Object.fromEntries(RECOVERY_PATHS.map((p) => [p.id, p]));
+const MAX_RECOVERY_COUNTRY = 120;
+const MAX_RECOVERY_SERVICES = 2000;
+const MAX_RECOVERY_TIMING = 3000;
 
 const STATUS_IDS = ["open", "in_progress", "resolved"];
 const STATUS_LABELS = {
@@ -156,6 +171,43 @@ function statusLabel(status, ko) {
   return ko ? s.ko : s.en;
 }
 
+function recoveryPathLabel(id, ko) {
+  const p = RECOVERY_PATH_BY_ID[id] || RECOVERY_PATH_BY_ID.unknown;
+  return ko ? p.ko : p.en;
+}
+
+function buildRecoveryMessage(r, ko) {
+  const pathLabel = recoveryPathLabel(r.signupPath, ko);
+  const services = String(r.services || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  const indented = (text) => String(text || "").split(/\r?\n/).map((line) => "   " + line).join("\n");
+  if (ko) {
+    return [
+      "[계정 복구 요청]",
+      "",
+      "■ 복구할 계정 (원래 사용하던 이메일): " + r.accountEmail,
+      "■ 회신받을 이메일 (현재 연락 가능한 이메일): " + r.replyEmail,
+      "■ 가입한 경로: " + pathLabel + " (" + r.signupPath + ")",
+      "■ 주로 사용하는 국가 / 최근 접속 국가: " + r.country,
+      "■ 사용 중인 서비스 · 보유 인스턴스명:",
+      services.length ? services.map((s) => "   - " + s).join("\n") : "   -",
+      "■ 대략적인 가입/마지막 로그인 시기 및 추가 설명:",
+      r.timing ? indented(r.timing) : "   (작성 안 함)",
+    ].join("\n");
+  }
+  return [
+    "[Account Recovery Request]",
+    "",
+    "■ Account email (the email you originally used): " + r.accountEmail,
+    "■ Reply email (where we can currently reach you): " + r.replyEmail,
+    "■ Sign-up route: " + pathLabel + " (" + r.signupPath + ")",
+    "■ Main country / recent sign-in country: " + r.country,
+    "■ Services in use · instance name(s):",
+    services.length ? services.map((s) => "   - " + s).join("\n") : "   -",
+    "■ Approximate sign-up / last sign-in time and additional details:",
+    r.timing ? indented(r.timing) : "   (not provided)",
+  ].join("\n");
+}
+
 /* ------------------------------------------------------------------ */
 /* Tickets (Workers KV)                                                */
 /* ------------------------------------------------------------------ */
@@ -196,6 +248,7 @@ function publicTicket(t) {
     createdAt: t.createdAt,
     updatedAt: t.updatedAt,
     statusUpdatedAt: t.statusUpdatedAt || null,
+    recovery: t.recovery || null,
     replies: (t.replies || []).map((r) => ({ at: r.at, message: r.message, by: r.by || "support" })),
   };
 }
@@ -275,20 +328,34 @@ function lookupUrl(no) {
 
 function buildTicketReceivedEmail(t) {
   const ko = t.lang !== "en";
+  const rec = t.category === "account-recovery";
   const cat = categoryLabel(t.category, ko);
   const st = statusLabel(t.status, ko);
   const url = lookupUrl(t.no);
-  const subject = ko
-    ? `[OpenCard Support] 문의가 접수되었습니다 · ${t.no}`
-    : `[OpenCard Support] Your request was received · ${t.no}`;
+  const subject = rec
+    ? (ko ? `[OpenCard Support] 계정 복구 요청이 접수되었습니다 · ${t.no}` : `[OpenCard Support] Your account recovery request was received · ${t.no}`)
+    : (ko ? `[OpenCard Support] 문의가 접수되었습니다 · ${t.no}` : `[OpenCard Support] Your request was received · ${t.no}`);
+  const recRows = rec && t.recovery
+    ? [
+        [ko ? "복구할 계정" : "Account to recover", t.recovery.accountEmail],
+        [ko ? "회신 이메일" : "Reply email", t.recovery.replyEmail || t.email],
+      ]
+    : [];
   const html = emailShell(ko ? "ko" : "en", {
     badge: ko ? "접수 완료" : "Received",
-    badgeColor: "#2563eb",
-    title: ko ? "문의가 접수되었습니다" : "Your request has been received",
-    intro: ko
-      ? "문의해 주셔서 감사합니다. 접수 내용을 확인한 뒤 아래 티켓 번호로 진행 상황과 답변을 안내해 드립니다."
-      : "Thank you for contacting OpenCard Support. We will review your request and post updates and replies under the ticket number below.",
+    badgeColor: rec ? "#7c3aed" : "#2563eb",
+    title: rec
+      ? (ko ? "계정 복구 요청이 접수되었습니다" : "Your account recovery request has been received")
+      : (ko ? "문의가 접수되었습니다" : "Your request has been received"),
+    intro: rec
+      ? (ko
+          ? "계정 복구 요청이 접수되었습니다. 아래 본인 확인 정보를 OpenCard 계정 기록과 대조한 뒤, 회신 이메일로 결과를 안내해 드립니다."
+          : "Your account recovery request has been received. We will compare the verification details below with your OpenCard account records and reply to your contact email.")
+      : (ko
+          ? "문의해 주셔서 감사합니다. 접수 내용을 확인한 뒤 아래 티켓 번호로 진행 상황과 답변을 안내해 드립니다."
+          : "Thank you for contacting OpenCard Support. We will review your request and post updates and replies under the ticket number below."),
     bodyRows: [
+      ...recRows,
       [ko ? "티켓 번호" : "Ticket number", t.no],
       [ko ? "분류" : "Category", cat],
       [ko ? "제목" : "Subject", t.subject],
@@ -301,32 +368,39 @@ function buildTicketReceivedEmail(t) {
       ? "조회하시려면 문의 조회 화면에서 <b>티켓 번호</b>와 접수하신 <b>이메일 주소</b>를 입력해 주세요. 이 메일에 답장하시면 cloud@opencard.uk로 전달됩니다."
       : "To check progress, enter the <b>ticket number</b> and the <b>email address</b> you used. Replies to this email reach cloud@opencard.uk.",
   });
-  const text = [
+  const textLines = [
     subject,
     "",
     ko ? "문의가 접수되었습니다." : "Your request has been received.",
+  ];
+  for (const [k, v] of recRows) textLines.push(`${k}: ${v}`);
+  textLines.push(
     `${ko ? "티켓 번호" : "Ticket number"}: ${t.no}`,
     `${ko ? "분류" : "Category"}: ${cat}`,
     `${ko ? "제목" : "Subject"}: ${t.subject}`,
     `${ko ? "접수 시각" : "Submitted"}: ${fmtKst(t.createdAt, !ko)}`,
     "",
-    `${ko ? "문의 조회" : "Check your request"}: ${url}`,
-  ].join("\n");
+    `${ko ? "문의 조회" : "Check your request"}: ${url}`
+  );
+  const text = textLines.join("\n");
   return { subject, html, text };
 }
 
 function buildReplyEmail(t, reply) {
   const ko = t.lang !== "en";
+  const rec = t.category === "account-recovery";
   const cat = categoryLabel(t.category, ko);
   const st = statusLabel(t.status, ko);
   const url = lookupUrl(t.no);
-  const subject = ko
-    ? `[OpenCard Support] 문의 답변이 등록되었습니다 · ${t.no}`
-    : `[OpenCard Support] A reply has been posted · ${t.no}`;
+  const subject = rec
+    ? (ko ? `[OpenCard Support] 계정 복구 요청에 답변이 등록되었습니다 · ${t.no}` : `[OpenCard Support] A reply to your account recovery request has been posted · ${t.no}`)
+    : (ko ? `[OpenCard Support] 문의 답변이 등록되었습니다 · ${t.no}` : `[OpenCard Support] A reply has been posted · ${t.no}`);
   const html = emailShell(ko ? "ko" : "en", {
     badge: ko ? "답변 등록" : "Reply posted",
     badgeColor: "#16a34a",
-    title: ko ? "문의하신 내용에 답변이 등록되었습니다" : "A reply has been posted to your request",
+    title: rec
+      ? (ko ? "계정 복구 요청에 답변이 등록되었습니다" : "A reply has been posted to your account recovery request")
+      : (ko ? "문의하신 내용에 답변이 등록되었습니다" : "A reply has been posted to your request"),
     introHtml: `<div style="margin:0 0 14px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;line-height:1.7;color:#1e293b">${escNl(reply.message)}</div>`,
     bodyRows: [
       [ko ? "티켓 번호" : "Ticket number", t.no],
@@ -395,44 +469,94 @@ function buildStatusEmail(t, prevStatus) {
 
 function buildAdminNewEmail(t) {
   const ko = true;
+  const rec = t.category === "account-recovery";
   const cat = categoryLabel(t.category, ko);
+  const rows = [];
+  if (rec && t.recovery) {
+    rows.push(
+      ["복구할 계정", t.recovery.accountEmail],
+      ["회신 이메일", t.recovery.replyEmail || t.email],
+      ["가입 경로", `${t.recovery.signupPathLabel || recoveryPathLabel(t.recovery.signupPath, true)} (${t.recovery.signupPath})`],
+      ["국가", t.recovery.country],
+    );
+  }
+  rows.push(
+    ["티켓 번호", t.no],
+    ["분류", cat],
+    ["이름", t.name],
+    ["이메일", t.email],
+    ["선호 언어", t.lang === "en" ? "English" : "한국어"],
+    ["접수 시각", fmtKst(t.createdAt, false)],
+  );
   const html = emailShell("ko", {
-    badge: "새 문의",
-    badgeColor: t.category === "outage" ? "#dc2626" : "#2563eb",
-    title: `새 문의가 접수되었습니다: ${t.subject}`,
+    badge: rec ? "계정 복구 요청" : "새 문의",
+    badgeColor: rec ? "#7c3aed" : (t.category === "outage" ? "#dc2626" : "#2563eb"),
+    title: rec ? `새 계정 복구 요청이 접수되었습니다: ${t.subject}` : `새 문의가 접수되었습니다: ${t.subject}`,
     introHtml: `<div style="margin:0 0 14px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13.5px;line-height:1.7;color:#1e293b">${escNl(t.message)}</div>`,
-    bodyRows: [
-      ["티켓 번호", t.no],
-      ["분류", cat],
-      ["이름", t.name],
-      ["이메일", t.email],
-      ["선호 언어", t.lang === "en" ? "English" : "한국어"],
-      ["접수 시각", fmtKst(t.createdAt, false)],
-    ],
+    bodyRows: rows,
     buttonText: "관리자 콘솔에서 열기",
     buttonUrl: `${SITE_URL}/admin`,
     footNote: "답변은 관리자 콘솔에서 등록하면 접수하신 이메일로 자동 발송됩니다.",
     footerLine: "이 메일은 support.opencard.uk 새 문의 알림으로 cloud@opencard.uk에 발송되었습니다.",
   });
-  const subject = `[OpenCard Support] 새 문의 ${t.no} · ${t.subject}`;
-  const text = [
-    subject,
-    "",
-    `티켓: ${t.no}`,
-    `분류: ${cat}`,
-    `이름: ${t.name}`,
-    `이메일: ${t.email}`,
-    "",
-    t.message,
-    "",
-    `관리자 콘솔: ${SITE_URL}/admin`,
-  ].join("\n");
+  const subject = rec
+    ? `[OpenCard Support] 새 계정 복구 요청 ${t.no} · ${t.subject}`
+    : `[OpenCard Support] 새 문의 ${t.no} · ${t.subject}`;
+  const textLines = [subject, ""];
+  for (const [k, v] of rows) textLines.push(`${k}: ${v}`);
+  textLines.push("", t.message, "", `관리자 콘솔: ${SITE_URL}/admin`);
+  const text = textLines.join("\n");
   return { subject, html, text };
 }
 
 /* ------------------------------------------------------------------ */
 /* Handlers: public                                                    */
 /* ------------------------------------------------------------------ */
+
+async function limitTicketRate(env, request, email, extraEmails) {
+  const day = kstDate(Date.now());
+  const ip = String(request.headers.get("CF-Connecting-IP") || "").trim();
+  if (ip) {
+    const ipKey = `rl:ip:${await sha16(ip)}:${day}`;
+    if (!(await bumpRate(env, ipKey, MAX_TICKETS_PER_HOUR))) return false;
+  }
+  const emKey = `rl:em:${await sha16(email)}:${day}`;
+  if (!(await bumpRate(env, emKey, MAX_TICKETS_PER_HOUR))) return false;
+  for (const em of extraEmails || []) {
+    if (!em || em === email) continue;
+    const key = `rl:rec:${await sha16(em)}:${day}`;
+    if (!(await bumpRate(env, key, MAX_TICKETS_PER_HOUR))) return false;
+  }
+  return true;
+}
+
+async function allocateTicketNo(env, nowMs) {
+  for (let i = 0; i < 6; i++) {
+    const cand = makeTicketNo(nowMs);
+    const exists = await env.SUPPORT_KV.get(TICKET_PREFIX + cand, "text");
+    if (!exists) return cand;
+  }
+  return null;
+}
+
+async function storeAndNotifyTicket(env, ticket, replyToEmail) {
+  await putTicket(env, ticket);
+  const mail = buildTicketReceivedEmail(ticket);
+  const toUser = await sendMail(env, {
+    to: ticket.email, subject: mail.subject, html: mail.html, text: mail.text, replyTo: REPLY_TO,
+  });
+  const adminMail = buildAdminNewEmail(ticket);
+  const toAdmin = await sendMail(env, {
+    to: ADMIN_EMAIL, subject: adminMail.subject, html: adminMail.html, text: adminMail.text, replyTo: replyToEmail || ticket.email,
+  });
+  ticket.events.push({
+    at: new Date().toISOString(),
+    type: "email",
+    detail: `confirmation:${toUser.ok ? "sent" : "failed"} admin:${toAdmin.ok ? "sent" : "failed"}`,
+  });
+  await putTicket(env, ticket);
+  return { confirmation: !!toUser.ok, admin: !!toAdmin.ok };
+}
 
 async function handleCreateTicket(request, env) {
   let b;
@@ -454,23 +578,10 @@ async function handleCreateTicket(request, env) {
   if (message.length < 10) return json({ ok: false, code: "message_too_short" }, 400);
 
   const nowMs = Date.now();
-  const day = kstDate(nowMs);
-
-  const ip = String(request.headers.get("CF-Connecting-IP") || "").trim();
-  if (ip) {
-    const ipKey = `rl:ip:${await sha16(ip)}:${day}`;
-    if (!(await bumpRate(env, ipKey, MAX_TICKETS_PER_HOUR))) return json({ ok: false, code: "rate_limited" }, 429);
-  }
-  const emKey = `rl:em:${await sha16(email)}:${day}`;
-  if (!(await bumpRate(env, emKey, MAX_TICKETS_PER_HOUR))) return json({ ok: false, code: "rate_limited" }, 429);
+  if (!(await limitTicketRate(env, request, email))) return json({ ok: false, code: "rate_limited" }, 429);
 
   const nowIso = new Date(nowMs).toISOString();
-  let no = null;
-  for (let i = 0; i < 6; i++) {
-    const cand = makeTicketNo(nowMs);
-    const exists = await env.SUPPORT_KV.get(TICKET_PREFIX + cand, "text");
-    if (!exists) { no = cand; break; }
-  }
+  const no = await allocateTicketNo(env, nowMs);
   if (!no) return json({ ok: false, code: "server_error" }, 500);
 
   const ticket = {
@@ -489,27 +600,77 @@ async function handleCreateTicket(request, env) {
     replies: [],
     events: [{ at: nowIso, type: "created", detail: "ticket_created" }],
   };
-  await putTicket(env, ticket);
-
-  const mail = buildTicketReceivedEmail(ticket);
-  const toUser = await sendMail(env, {
-    to: email, subject: mail.subject, html: mail.html, text: mail.text, replyTo: REPLY_TO,
-  });
-  const adminMail = buildAdminNewEmail(ticket);
-  const toAdmin = await sendMail(env, {
-    to: ADMIN_EMAIL, subject: adminMail.subject, html: adminMail.html, text: adminMail.text, replyTo: email,
-  });
-  ticket.events.push({
-    at: new Date().toISOString(),
-    type: "email",
-    detail: `confirmation:${toUser.ok ? "sent" : "failed"} admin:${toAdmin.ok ? "sent" : "failed"}`,
-  });
-  await putTicket(env, ticket);
+  const emailResult = await storeAndNotifyTicket(env, ticket, email);
 
   return json({
     ok: true,
     ticket: publicTicket(ticket),
-    email: { confirmation: !!toUser.ok, admin: !!toAdmin.ok },
+    email: emailResult,
+  });
+}
+
+async function handleCreateRecovery(request, env) {
+  let b;
+  try { b = await request.json(); } catch (e) { return json({ ok: false, code: "invalid_body" }, 400); }
+  if (!b || typeof b !== "object") return json({ ok: false, code: "invalid_body" }, 400);
+  if (String(b.website || "").trim()) return json({ ok: false, code: "rejected" }, 400);
+
+  const accountEmail = normalizeEmail(b.accountEmail);
+  const replyEmail = normalizeEmail(b.replyEmail);
+  const signupPath = String(b.signupPath || "").trim();
+  const country = String(b.country || "").replace(/\s+/g, " ").trim().slice(0, MAX_RECOVERY_COUNTRY);
+  const services = String(b.services || "").replace(/\r\n/g, "\n").trim().slice(0, MAX_RECOVERY_SERVICES);
+  const timing = String(b.timing || "").replace(/\r\n/g, "\n").trim().slice(0, MAX_RECOVERY_TIMING);
+  const lang = b.lang === "en" ? "en" : "ko";
+
+  if (!accountEmail) return json({ ok: false, code: "invalid_account_email" }, 400);
+  if (!replyEmail) return json({ ok: false, code: "invalid_reply_email" }, 400);
+  if (!RECOVERY_PATH_BY_ID[signupPath]) return json({ ok: false, code: "invalid_signup_path" }, 400);
+  if (country.length < 2) return json({ ok: false, code: "country_required" }, 400);
+  if (services.length < 2) return json({ ok: false, code: "services_required" }, 400);
+
+  const nowMs = Date.now();
+  if (!(await limitTicketRate(env, request, replyEmail, [accountEmail]))) {
+    return json({ ok: false, code: "rate_limited" }, 429);
+  }
+  const nowIso = new Date(nowMs).toISOString();
+  const no = await allocateTicketNo(env, nowMs);
+  if (!no) return json({ ok: false, code: "server_error" }, 500);
+
+  const pathDef = RECOVERY_PATH_BY_ID[signupPath];
+  const recovery = {
+    accountEmail,
+    replyEmail,
+    signupPath,
+    signupPathLabel: pathDef.ko,
+    country,
+    services,
+    timing,
+  };
+  const ticket = {
+    v: 1,
+    no,
+    name: lang === "en" ? "Account recovery request" : "계정 복구 요청",
+    email: replyEmail,
+    replyEmail,
+    category: "account-recovery",
+    subject: `[계정 복구] ${accountEmail}`.slice(0, MAX_SUBJECT),
+    message: buildRecoveryMessage(recovery, lang !== "en"),
+    lang,
+    status: "open",
+    createdAt: nowIso,
+    updatedAt: nowIso,
+    statusUpdatedAt: nowIso,
+    replies: [],
+    events: [{ at: nowIso, type: "created", detail: "recovery_requested" }],
+    recovery,
+  };
+  const emailResult = await storeAndNotifyTicket(env, ticket, replyEmail);
+
+  return json({
+    ok: true,
+    ticket: publicTicket(ticket),
+    email: emailResult,
   });
 }
 
@@ -708,6 +869,7 @@ async function handleFetch(request, env) {
     return json({ ok: true, service: "opencard-support", time: new Date().toISOString() });
   }
 
+  if (path === "/api/recovery" && method === "POST") return handleCreateRecovery(request, env);
   if (path === "/api/tickets" && method === "POST") return handleCreateTicket(request, env);
   if (path === "/api/tickets/lookup" && method === "POST") return handleLookup(request, env);
 

@@ -96,6 +96,23 @@
     $('metaLine').textContent = '업데이트 ' + fmtKst(state && state.generatedAt) + ' · Resend ' + (state && state.resendConfigured ? '연결됨' : '미설정');
   }
 
+  function recoveryHtml(t) {
+    var r = t && t.recovery;
+    if (!r) return '';
+    var rows = [
+      ['복구할 계정 (원래 사용하던 이메일)', r.accountEmail || '—'],
+      ['회신 이메일', r.replyEmail || t.email || '—'],
+      ['가입한 경로', (r.signupPathLabel || r.signupPath || '—') + (r.signupPath ? ' (' + r.signupPath + ')' : '')],
+      ['주로 사용하는 국가 / 최근 접속 국가', r.country || '—'],
+      ['사용 중인 서비스 · 보유 인스턴스명', r.services || '—'],
+      ['가입/마지막 로그인 시기 및 추가 설명', r.timing || '—'],
+    ];
+    return '<div class="rec-admin-box"><div class="rec-admin-title">계정 복구 신청 정보</div>' +
+      rows.map(function (row) {
+        return '<div class="rec-admin-row"><span class="k">' + esc(row[0]) + '</span><span class="v">' + esc(row[1]) + '</span></div>';
+      }).join('') + '</div>';
+  }
+
   function renderList() {
     var list = getFiltered();
     $('listCount').textContent = list.length + '건 표시 (전체 ' + (((state && state.tickets) || []).length) + '건)';
@@ -123,7 +140,10 @@
         '<div class="ai-sub">' + esc(t.name) + ' &lt;' + esc(t.email) + '&gt; · 언어 ' + (t.lang === 'en' ? 'EN' : 'KO') + ' · 답변 ' + ((t.replies || []).length) + '개 · 최근 업데이트 ' + esc(fmtKst(t.updatedAt)) + '</div>' +
         (isOpen ? (
           '<div class="ai-body">' +
-            '<div class="msg user"><div class="msg-head"><span class="who">' + esc(t.name) + ' 문의 접수</span><span class="when">' + esc(fmtKst(t.createdAt)) + '</span></div><div class="msg-body">' + esc(t.message) + '</div></div>' +
+            (t.recovery
+              ? recoveryHtml(t)
+              : '<div class="msg user"><div class="msg-head"><span class="who">' + esc(t.name) + ' 문의 접수</span><span class="when">' + esc(fmtKst(t.createdAt)) + '</span></div><div class="msg-body">' + esc(t.message) + '</div></div>') +
+            (t.recovery ? '<div class="msg user"><div class="msg-head"><span class="who">' + esc(t.name) + ' 원문</span><span class="when">' + esc(fmtKst(t.createdAt)) + '</span></div><div class="msg-body">' + esc(t.message) + '</div></div>' : '') +
             replies +
             '<div class="admin-reply-box">' +
               '<textarea data-reply-text="' + esc(t.no) + '" placeholder="답변 내용을 입력하세요. 등록하면 접수하신 이메일로 답변 메일이 발송됩니다.">' + esc(draft) + '</textarea>' +
