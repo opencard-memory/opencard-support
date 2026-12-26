@@ -14,7 +14,7 @@ OpenCard 고객지원 포털(도움말 센터 · 문의 접수 · 티켓 조회 
 | Worker | `opencard-support` — 단일 ES 모듈(`dist/worker.js`, `scripts/build.py`가 `public/*`를 `ASSETS`로 주입), 정적 페이지·API·이메일 모두 처리 |
 | KV | 네임스페이스 `opencard-support`(`5bf604f6e2904052b0b3c3927d01e386`), 바인딩 `SUPPORT_KV` — 키 `ticket:<OC-YYMMDD-XXXX>`, 비율 제한 `rl:ip:*`/`rl:em:*`(TTL 1시간) |
 | 도메인 | Cloudflare DNS `support.opencard.uk` 프록시 AAAA `100::` + Worker Route `support.opencard.uk/*` → `opencard-support` |
-| 이메일 | Resend, 발신 `OpenCard Support <support@opencard.uk>` (verified 도메인 `opencard.uk`), Reply-To `cloud@opencard.uk`, 관리자 알림 수신 `cloud@opencard.uk` |
+| 이메일 | Resend, 발신 `OpenCard Support <support@opencard.uk>` (verified 도메인 `opencard.uk`), Reply-To `cloud@opencard.uk`, 관리자 알림 수신 `chinajaemyeong@gmail.com`·`cloud@opencard.uk` |
 | 시크릿 | `SUPPORT_ADMIN_TOKEN`(관리자 콘솔/API), `RESEND_API_KEY` — 금고에 보관, 저장소에 커밋 안 함 |
 
 ## 기능
@@ -22,7 +22,7 @@ OpenCard 고객지원 포털(도움말 센터 · 문의 접수 · 티켓 조회 
 - **도움말 센터(FAQ)**: 6개 카테고리 · 38개 문서(KO/EN) — OpenCard One(통합 계정·2FA·복구 코드·패스키·기기/앱 관리), OpenCard Cloud(무료 Alpine 컨테이너·SSH·도메인/포트·디스크·트래픽 감시), OpenCard AI / AI Studio(API 키·분당 제한 없음), OpenCard API & 요금제(콘솔·문서·Free/PAYG·월간 한도/단가), 장애·점검(`status.opencard.uk` 연동·12/24~25 정기점검), 기타(응답 시간·운영자·약관·개인정보)
   - 실시간 검색(제목·본문·양 언어, 키워드 하이라이트), 카테고리 타일/칩 필터, 아코디언(`<details>`), 관련 링크 버튼
 - **실시간 상태 연동**: `https://status.opencard.uk/api/status`를 읽어 상단에 전체 상태(정상/지연/장애/점검)와 예정된 정기점검을 표시
-- **문의·티켓 접수**: 이름·이메일·분류·제목·내용 → 티켓 번호 `OC-YYMMDD-XXXX` 발급 → 접수 확인 메일(사용자 언어) + 새 문의 알림 메일(`cloud@opencard.uk`) → 성공 카드(번호 복사·조회 이동)
+- **문의·티켓 접수**: 이름·이메일·분류·제목·내용 → 티켓 번호 `OC-YYMMDD-XXXX` 발급 → 접수 확인 메일(사용자 언어) + 새 문의 알림 메일(`chinajaemyeong@gmail.com`, `cloud@opencard.uk`) → 성공 카드(번호 복사·조회 이동)
   - 허니팟 필드, 이메일/IP 해시 기반 시간당 10건 비율 제한, 서버 측 입력 검증
 - **계정 복구(Account Recovery) 별도 탭**: 상단 `계정 복구` 탭 또는 `/?tab=recovery&email=...`(원래 사용하던 이메일 자동 채움)로 진입 → 원래 사용하던 이메일(복구할 계정)·회신받을 이메일(현재 연락 가능한 이메일)·가입 경로(OpenCard One/Google/기존 Web Cloud/조이고뉴스 2/JEGA TV/Message/모름)·주로 사용하는 국가·사용 서비스/인스턴스명·가입·마지막 로그인 시기 및 추가 설명을 구조화된 `account-recovery` 티켓(`[계정 복구] <복구 대상 이메일>`, `recovery` 객체 포함)으로 접수
   - 분류 `account-recovery` · 티켓의 회신 이메일(`email`)과 확인·답변 메일 수신 주소는 사용자가 입력한 **회신받을 이메일**, 제목·본문·`recovery.accountEmail`은 복구 대상 계정

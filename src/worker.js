@@ -5,7 +5,7 @@
  * Customer support portal that runs completely outside the opencard home server:
  *   - Help Center / FAQ (served from static assets injected into ASSETS below)
  *   - Ticket submission, lookup and reply threads (stored in Workers KV)
- *   - Email notifications through Resend (support@opencard.uk; admin alerts to cloud@opencard.uk)
+ *   - Email notifications through Resend (support@opencard.uk; admin alerts to chinajaemyeong@gmail.com and cloud@opencard.uk)
  *   - /admin console (protected by SUPPORT_ADMIN_TOKEN)
  *
  * Build step (scripts/build.py) injects the static files into `ASSETS` below.
@@ -15,7 +15,8 @@
 
 const SITE_URL = "https://support.opencard.uk";
 const EMAIL_FROM = "OpenCard Support <support@opencard.uk>";
-const ADMIN_EMAIL = "cloud@opencard.uk";
+// Every new-ticket and account-recovery admin alert is delivered to these addresses.
+const ADMIN_EMAILS = ["chinajaemyeong@gmail.com", "cloud@opencard.uk"];
 const REPLY_TO = "cloud@opencard.uk";
 const STATUS_URL = "https://status.opencard.uk";
 const KST_OFFSET = 9 * 3600 * 1000;
@@ -267,8 +268,12 @@ async function bumpRate(env, key, max) {
 async function sendMail(env, { to, subject, html: bodyHtml, text, replyTo, headers }) {
   const key = env.RESEND_API_KEY;
   if (!key) return { ok: false, error: "RESEND_API_KEY not configured" };
+  const recipients = (Array.isArray(to) ? to : [to])
+    .map((addr) => String(addr == null ? "" : addr).trim())
+    .filter(Boolean);
+  if (!recipients.length) return { ok: false, error: "recipient not configured" };
   try {
-    const payload = { from: EMAIL_FROM, to: [to], subject, html: bodyHtml, text };
+    const payload = { from: EMAIL_FROM, to: recipients, subject, html: bodyHtml, text };
     if (replyTo) payload.reply_to = replyTo;
     if (headers) payload.headers = headers;
     const res = await fetch("https://api.resend.com/emails", {
@@ -497,7 +502,7 @@ function buildAdminNewEmail(t) {
     buttonText: "관리자 콘솔에서 열기",
     buttonUrl: `${SITE_URL}/admin`,
     footNote: "답변은 관리자 콘솔에서 등록하면 접수하신 이메일로 자동 발송됩니다.",
-    footerLine: "이 메일은 support.opencard.uk 새 문의 알림으로 cloud@opencard.uk에 발송되었습니다.",
+    footerLine: `이 메일은 support.opencard.uk 새 문의 알림으로 ${ADMIN_EMAILS.join(", ")}에 발송되었습니다.`,
   });
   const subject = rec
     ? `[OpenCard Support] 새 계정 복구 요청 ${t.no} · ${t.subject}`
@@ -547,7 +552,7 @@ async function storeAndNotifyTicket(env, ticket, replyToEmail) {
   });
   const adminMail = buildAdminNewEmail(ticket);
   const toAdmin = await sendMail(env, {
-    to: ADMIN_EMAIL, subject: adminMail.subject, html: adminMail.html, text: adminMail.text, replyTo: replyToEmail || ticket.email,
+    to: ADMIN_EMAILS, subject: adminMail.subject, html: adminMail.html, text: adminMail.text, replyTo: replyToEmail || ticket.email,
   });
   ticket.events.push({
     at: new Date().toISOString(),
@@ -719,6 +724,7 @@ async function handleAdmin(request, env, url) {
       counts,
       categories: CATEGORIES,
       resendConfigured: !!env.RESEND_API_KEY,
+      adminNotifyEmails: ADMIN_EMAILS,
       tickets: tickets.slice(0, 500),
     });
   }
