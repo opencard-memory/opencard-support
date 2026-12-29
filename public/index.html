@@ -28,7 +28,9 @@
 (function () {
   try {
     var tab = new URLSearchParams(location.search).get('tab');
+    var cat = new URLSearchParams(location.search).get('category');
     if (tab === 'recovery') document.documentElement.setAttribute('data-tab', 'recovery');
+    else if (tab === 'appeal' || cat === 'appeal') document.documentElement.setAttribute('data-tab', 'appeal');
   } catch (e) { /* ignore */ }
 })();
 </script>
@@ -107,6 +109,7 @@
         <a class="topnav-link" href="#new" data-view-link="home" data-scroll="new" data-i18n="navNew">문의 접수</a>
         <a class="topnav-link" href="#lookup" data-view-link="home" data-scroll="lookup" data-i18n="navLookup">문의 조회</a>
         <a class="topnav-link" href="?tab=recovery" data-view-link="recovery" data-nav-primary="recovery" data-i18n="navRecovery">계정 복구</a>
+        <a class="topnav-link" href="?tab=appeal" data-view-link="appeal" data-nav-primary="appeal" data-i18n="navAppeal">정지 항소</a>
         <a class="topnav-link" href="https://status.opencard.uk" target="_blank" rel="noopener" data-i18n="navStatus">서비스 상태 ↗</a>
       </nav>
       <div class="lang-switch" role="group" aria-label="Language / 언어">
@@ -132,6 +135,7 @@
       <a class="btn primary" href="#new"><span data-i18n="ctaNew">문의 접수하기</span></a>
       <a class="btn" href="#lookup"><span data-i18n="ctaLookup">내 문의 조회</span></a>
       <a class="btn" href="?tab=recovery" data-view-link="recovery"><span data-i18n="ctaRecovery">계정 복구</span></a>
+      <a class="btn" href="?tab=appeal" data-view-link="appeal"><span data-i18n="ctaAppeal">계정 정지 항소</span></a>
       <a class="btn" href="https://status.opencard.uk" target="_blank" rel="noopener"><span data-i18n="ctaStatus">서비스 상태 확인 ↗</span></a>
     </div>
   </section>
@@ -318,6 +322,90 @@
         </div>
       </form>
       <div class="ticket-result" id="recResult" aria-live="polite"></div>
+    </div>
+  </section>
+</div>
+
+<div id="appealView" data-view="appeal">
+  <section class="card hero rec-hero" aria-labelledby="apTitle">
+    <div class="hero-eyebrow" data-i18n="apEyebrow">Account Suspension Appeal</div>
+    <h1 id="apTitle" data-i18n="apTitle">계정 정지 항소</h1>
+    <p class="hero-sub" data-i18n="apHeroSub">계정이 자동으로 정지되었나요? 정지 사유와 해명, 증거 자료를 갖춰 항소를 제출해 주세요. 접수된 항소는 관리자 검토 후 티켓 번호로 결과를 안내해 드립니다.</p>
+    <div class="hero-actions">
+      <a class="btn" href="https://cloud.opencard.uk" target="_blank" rel="noopener"><span data-i18n="apGoCloud">cloud.opencard.uk 열기 ↗</span></a>
+      <a class="btn" href="/" data-view-link="home"><span data-i18n="recBackHome">도움말 센터로 돌아가기</span></a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="rec-info-grid">
+      <div class="card rec-info rec-rule-card">
+        <h2 data-i18n="apRulesTitle">항소 전 꼭 확인하세요</h2>
+        <ul class="rec-list">
+          <li data-i18n="apRule1">정지일로부터 30일 이내에 항소하지 않으면 계정이 자동 삭제 및 영구 차단됩니다.</li>
+          <li data-i18n="apRule2">항소 기회는 단 한 번뿐이므로 증거와 사유를 갖춰 신중하게 제출해야 합니다.</li>
+          <li data-i18n="apRule3">제출한 항소가 기각될 경우 즉시 영구 차단 처리됩니다.</li>
+        </ul>
+      </div>
+      <div class="card rec-info">
+        <h2 data-i18n="apStepsTitle">진행 순서</h2>
+        <ol class="rec-steps">
+          <li data-i18n="apStep1">정지된 계정 이메일과 정지 사유를 확인해 주세요.</li>
+          <li data-i18n="apStep2">동일 IP 접속 경위 등 상세한 해명과 증거 자료를 작성해 주세요.</li>
+          <li data-i18n="apStep3">항소는 계정당 단 한 번만 접수할 수 있습니다. 신중하게 제출해 주세요.</li>
+          <li data-i18n="apStep4">검토 결과는 접수 확인 메일에 안내된 티켓 번호로 확인할 수 있습니다.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="appealPanel">
+    <div class="card panel-card">
+      <h2 data-i18n="apFormTitle">계정 정지 항소 양식</h2>
+      <p class="lead" data-i18n="apFormLead">정지된 계정 이메일과 정지 사유, 상세 해명, 증거 자료를 빠짐없이 입력해 주세요.</p>
+      <form id="appealForm" class="form-grid" novalidate autocomplete="on">
+        <div class="field">
+          <label for="apAccountEmail"><span data-i18n="apAccountEmail">정지된 계정 이메일</span><span class="req">*</span></label>
+          <input type="email" id="apAccountEmail" name="accountEmail" inputmode="email" maxlength="254" autocomplete="email" placeholder="you@example.com">
+          <div class="hint"><span data-i18n="apAccountEmailHint">정지된 OpenCard Web Cloud 계정의 이메일 주소예요.</span></div>
+        </div>
+        <div class="field">
+          <label for="apReason"><span data-i18n="apReason">정지 사유</span><span class="req">*</span></label>
+          <select id="apReason" name="reasonCode"></select>
+        </div>
+        <div class="field full">
+          <label for="apExplanation"><span data-i18n="apExplanation">상세 해명 / 소명 내용</span><span class="req">*</span></label>
+          <textarea id="apExplanation" name="explanation" maxlength="4000" data-i18n-ph="apExplanationPh" placeholder="동일 IP 접속 경위, 계정 사용 상황, 정지가 부당하다고 생각하는 이유 등을 자세히 적어 주세요. (최소 10자)"></textarea>
+          <div class="hint"><span data-i18n="apExplanationHint">최소 10자 이상 · 구체적으로 적을수록 검토에 도움이 됩니다.</span><span><span id="apExplanationCount">0</span> / 4000</span></div>
+        </div>
+        <div class="field full">
+          <label for="apEvidenceLinks"><span data-i18n="apEvidenceLinks">증거 자료 링크</span> <span class="opt" data-i18n="apOptional">(선택)</span></label>
+          <textarea id="apEvidenceLinks" name="evidenceLinks" class="short" maxlength="2000" data-i18n-ph="apEvidenceLinksPh" placeholder="스크린샷·파일 링크가 있으면 한 줄에 하나씩 적어 주세요. (예: https://...)"></textarea>
+        </div>
+        <div class="field full">
+          <label for="apEvidenceDetail"><span data-i18n="apEvidenceDetail">증빙 상세 내역</span><span class="req">*</span></label>
+          <textarea id="apEvidenceDetail" name="evidenceDetail" maxlength="4000" data-i18n-ph="apEvidenceDetailPh" placeholder="첨부할 증거의 내용을 글로 자세히 적어 주세요. (예: 로그인 화면 스크린샷의 접속 시각·기기·IP, 해당 시간대 사용 내역 등 · 최소 10자)"></textarea>
+          <div class="hint"><span data-i18n="apEvidenceHint">최소 10자 이상 · 링크를 첨부할 수 없다면 증빙 내용을 상세히 적어 주세요.</span><span><span id="apEvidenceCount">0</span> / 4000</span></div>
+        </div>
+        <div class="field full">
+          <label class="ap-confirm-label" for="apConfirm">
+            <input type="checkbox" id="apConfirm" name="confirmRules">
+            <span data-i18n="apConfirmText">30일 이내 미항소 시 계정 자동 삭제·영구 차단, 항소 기회는 단 한 번뿐이며, 항소가 기각될 경우 즉시 영구 차단된다는 점을 확인했습니다.</span>
+          </label>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <label for="apWebsite">Website</label>
+          <input type="text" id="apWebsite" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="field full">
+          <div class="form-actions">
+            <button type="submit" class="btn primary" id="apSubmit"><span class="spinner" aria-hidden="true"></span><span data-i18n="apSubmit">항소 제출하기 (기회 1회)</span></button>
+            <span class="fine" data-i18n="apPrivacyNote">입력하신 정보는 계정 정지 항소 심사 목적으로만 사용됩니다.</span>
+          </div>
+          <p class="form-msg" id="apMsg" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="ticket-result" id="apResult" aria-live="polite"></div>
     </div>
   </section>
 </div>

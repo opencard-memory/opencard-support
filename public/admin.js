@@ -113,6 +113,23 @@
       }).join('') + '</div>';
   }
 
+  function appealHtml(t) {
+    var a = t && t.appeal;
+    if (!a) return '';
+    var rows = [
+      ['정지된 계정 이메일', a.accountEmail || t.email || '—'],
+      ['정지 사유', (a.reasonLabel || a.reasonCode || '—') + (a.reasonCode ? ' (' + a.reasonCode + ')' : '')],
+      ['상세 해명 / 소명 내용', a.explanation || '—'],
+      ['증거 자료 링크', a.evidenceLinks || '—'],
+      ['증빙 상세 내역', a.evidenceDetail || '—'],
+      ['항소 규정 확인', a.confirmRules ? '확인함' : '미확인'],
+    ];
+    return '<div class="rec-admin-box"><div class="rec-admin-title">계정 정지 항소 신청 정보</div>' +
+      rows.map(function (row) {
+        return '<div class="rec-admin-row"><span class="k">' + esc(row[0]) + '</span><span class="v" style="white-space:pre-wrap">' + esc(row[1]) + '</span></div>';
+      }).join('') + '</div>';
+  }
+
   function renderList() {
     var list = getFiltered();
     $('listCount').textContent = list.length + '건 표시 (전체 ' + (((state && state.tickets) || []).length) + '건)';
@@ -140,10 +157,8 @@
         '<div class="ai-sub">' + esc(t.name) + ' &lt;' + esc(t.email) + '&gt; · 언어 ' + (t.lang === 'en' ? 'EN' : 'KO') + ' · 답변 ' + ((t.replies || []).length) + '개 · 최근 업데이트 ' + esc(fmtKst(t.updatedAt)) + '</div>' +
         (isOpen ? (
           '<div class="ai-body">' +
-            (t.recovery
-              ? recoveryHtml(t)
-              : '<div class="msg user"><div class="msg-head"><span class="who">' + esc(t.name) + ' 문의 접수</span><span class="when">' + esc(fmtKst(t.createdAt)) + '</span></div><div class="msg-body">' + esc(t.message) + '</div></div>') +
-            (t.recovery ? '<div class="msg user"><div class="msg-head"><span class="who">' + esc(t.name) + ' 원문</span><span class="when">' + esc(fmtKst(t.createdAt)) + '</span></div><div class="msg-body">' + esc(t.message) + '</div></div>' : '') +
+            (t.recovery ? recoveryHtml(t) : (t.appeal ? appealHtml(t) : '<div class="msg user"><div class="msg-head"><span class="who">' + esc(t.name) + ' 문의 접수</span><span class="when">' + esc(fmtKst(t.createdAt)) + '</span></div><div class="msg-body">' + esc(t.message) + '</div></div>')) +
+            ((t.recovery || t.appeal) ? '<div class="msg user"><div class="msg-head"><span class="who">' + esc(t.name) + ' 원문</span><span class="when">' + esc(fmtKst(t.createdAt)) + '</span></div><div class="msg-body">' + esc(t.message) + '</div></div>' : '') +
             replies +
             '<div class="admin-reply-box">' +
               '<textarea data-reply-text="' + esc(t.no) + '" placeholder="답변 내용을 입력하세요. 등록하면 접수하신 이메일로 답변 메일이 발송됩니다.">' + esc(draft) + '</textarea>' +

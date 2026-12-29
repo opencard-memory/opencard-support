@@ -30,6 +30,7 @@ const TICKET_RE = /^OC-\d{6}-[0-9A-F]{4}$/;
 const CATEGORIES = [
   { id: "account", name: "OpenCard One · 계정/보안", nameEn: "OpenCard One · Account & Security" },
   { id: "account-recovery", name: "계정 복구 · 본인 확인", nameEn: "Account Recovery · Verification" },
+  { id: "appeal", name: "계정 정지 항소 · 이의신청", nameEn: "Account Suspension Appeal" },
   { id: "cloud", name: "OpenCard Cloud · 컨테이너/SSH", nameEn: "OpenCard Cloud · Containers & SSH" },
   { id: "ai", name: "OpenCard AI · AI Studio", nameEn: "OpenCard AI · AI Studio" },
   { id: "api", name: "OpenCard API · 요금제", nameEn: "OpenCard API · Pricing" },
@@ -48,6 +49,83 @@ const RECOVERY_PATHS = [
   { id: "unknown", ko: "잘 모르겠음", en: "Not sure" },
 ];
 const RECOVERY_PATH_BY_ID = Object.fromEntries(RECOVERY_PATHS.map((p) => [p.id, p]));
+const APPEAL_REASONS = [
+  { id: "ip_multi_account", ko: "다중 계정 동일 IP 감지 (ip_multi_account)", en: "Multiple accounts on the same IP (ip_multi_account)" },
+  { id: "traffic_suspend", ko: "트래픽·리소스 자동 모니터링에 의한 자동 중지 (traffic_suspend)", en: "Automatic suspension by traffic/resource monitoring (traffic_suspend)" },
+  { id: "abuse_proxy", ko: "프록시·VPN 등 이용약관 위반 (abuse_proxy)", en: "Proxy/VPN or other Terms violation (abuse_proxy)" },
+  { id: "disposable_email", ko: "일회용 이메일 미변경 (disposable_email)", en: "Disposable email not updated (disposable_email)" },
+  { id: "other", ko: "기타", en: "Other" },
+];
+const APPEAL_REASON_BY_ID = Object.fromEntries(APPEAL_REASONS.map((r) => [r.id, r]));
+// 모든 항소 안내(메일·양식·접수 확인)에 공통으로 포함되는 규정 문구
+const APPEAL_RULES_KO = [
+  "정지일로부터 30일 이내에 항소하지 않으면 계정이 자동 삭제 및 영구 차단됩니다.",
+  "항소 기회는 단 한 번뿐이므로 증거와 사유를 갖춰 신중하게 제출해야 합니다.",
+  "제출한 항소가 기각될 경우 즉시 영구 차단 처리됩니다.",
+];
+const APPEAL_RULES_EN = [
+  "If you do not appeal within 30 days from the suspension date, the account will be automatically deleted and permanently blocked.",
+  "You have only ONE appeal chance — submit carefully with evidence and reasons.",
+  "If your appeal is rejected, the account is permanently blocked immediately.",
+];
+const MAX_APPEAL_EXPLANATION = 4000;
+const MAX_APPEAL_LINKS = 2000;
+const MAX_APPEAL_EVIDENCE = 4000;
+function appealReasonLabel(id, ko) {
+  const r = APPEAL_REASON_BY_ID[id] || APPEAL_REASON_BY_ID.other;
+  return ko ? r.ko : r.en;
+}
+function buildAppealMessage(a, ko) {
+  const indented = (text) => String(text || "").split(/\r?\n/).map((line) => "   " + line).join("\n");
+  if (ko) {
+    return [
+      "[계정 정지 항소]",
+      "",
+      "■ 정지된 계정 이메일: " + a.accountEmail,
+      "■ 정지 사유: " + appealReasonLabel(a.reasonCode, true) + " (" + a.reasonCode + ")",
+      "■ 상세 해명 / 소명 내용:",
+      indented(a.explanation),
+      "",
+      "■ 증거 자료 링크:",
+      a.evidenceLinks ? indented(a.evidenceLinks) : "   (입력 없음)",
+      "",
+      "■ 증빙 상세 내역:",
+      indented(a.evidenceDetail),
+      "",
+      "[항소 규정]",
+      ...APPEAL_RULES_KO.map((r) => "• " + r),
+    ].join("\n");
+  }
+  return [
+    "[Account Suspension Appeal]",
+    "",
+    "■ Suspended account email: " + a.accountEmail,
+    "■ Suspension reason: " + appealReasonLabel(a.reasonCode, false) + " (" + a.reasonCode + ")",
+    "■ Explanation:",
+    indented(a.explanation),
+    "",
+    "■ Evidence links:",
+    a.evidenceLinks ? indented(a.evidenceLinks) : "   (none)",
+    "",
+    "■ Evidence details:",
+    indented(a.evidenceDetail),
+    "",
+    "[Appeal rules]",
+    ...APPEAL_RULES_EN.map((r) => "• " + r),
+  ].join("\n");
+}
+function buildAppealAdminHtml(t) {
+  const a = t.appeal || {};
+  const rows = [
+    ["정지된 계정 이메일", a.accountEmail || t.email],
+    ["정지 사유", appealReasonLabel(a.reasonCode, true) + " (" + (a.reasonCode || "-") + ")"],
+    ["상세 해명 / 소명", a.explanation || "—"],
+    ["증거 자료 링크", a.evidenceLinks || "—"],
+    ["증빙 상세 내역", a.evidenceDetail || "—"],
+    ["규정 확인", a.confirmRules ? "확인함" : "미확인"],
+  ];
+  return rows.map(([k, v]) => `<tr><td style="padding:6px 0;color:#64748b;font-size:13px;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:6px 6px 6px 16px;color:#0f172a;font-size:13px;font-weight:600;word-break:break-word;white-space:pre-wrap">${esc(v)}</td></tr>`).join("");
+}
 const MAX_RECOVERY_COUNTRY = 120;
 const MAX_RECOVERY_SERVICES = 2000;
 const MAX_RECOVERY_TIMING = 3000;
@@ -250,6 +328,7 @@ function publicTicket(t) {
     updatedAt: t.updatedAt,
     statusUpdatedAt: t.statusUpdatedAt || null,
     recovery: t.recovery || null,
+    appeal: t.appeal || null,
     replies: (t.replies || []).map((r) => ({ at: r.at, message: r.message, by: r.by || "support" })),
   };
 }
@@ -334,24 +413,38 @@ function lookupUrl(no) {
 function buildTicketReceivedEmail(t) {
   const ko = t.lang !== "en";
   const rec = t.category === "account-recovery";
+  const appeal = t.category === "appeal";
   const cat = categoryLabel(t.category, ko);
   const st = statusLabel(t.status, ko);
   const url = lookupUrl(t.no);
   const subject = rec
     ? (ko ? `[OpenCard Support] 계정 복구 요청이 접수되었습니다 · ${t.no}` : `[OpenCard Support] Your account recovery request was received · ${t.no}`)
-    : (ko ? `[OpenCard Support] 문의가 접수되었습니다 · ${t.no}` : `[OpenCard Support] Your request was received · ${t.no}`);
+    : (appeal
+      ? (ko ? `[OpenCard Support] 계정 정지 항소가 접수되었습니다 · ${t.no}` : `[OpenCard Support] Your account suspension appeal was received · ${t.no}`)
+      : (ko ? `[OpenCard Support] 문의가 접수되었습니다 · ${t.no}` : `[OpenCard Support] Your request was received · ${t.no}`));
   const recRows = rec && t.recovery
     ? [
         [ko ? "복구할 계정" : "Account to recover", t.recovery.accountEmail],
         [ko ? "회신 이메일" : "Reply email", t.recovery.replyEmail || t.email],
       ]
-    : [];
+    : (appeal && t.appeal ? [
+        [ko ? "정지된 계정 이메일" : "Suspended account email", t.appeal.accountEmail || t.email],
+        [ko ? "정지 사유" : "Suspension reason", appealReasonLabel(t.appeal.reasonCode, ko) + " (" + (t.appeal.reasonCode || "-") + ")"],
+      ] : []);
+  const appealRulesHtml = appeal
+    ? (ko
+        ? `<div style="margin:0 0 14px;padding:12px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;font-size:13px;line-height:1.7;color:#7f1d1d"><b>항소 안내</b><br>${APPEAL_RULES_KO.map((r) => "• " + esc(r)).join("<br>")}</div>`
+        : `<div style="margin:0 0 14px;padding:12px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;font-size:13px;line-height:1.7;color:#7f1d1d"><b>Appeal notice</b><br>${APPEAL_RULES_EN.map((r) => "• " + esc(r)).join("<br>")}</div>`)
+    : "";
   const html = emailShell(ko ? "ko" : "en", {
-    badge: ko ? "접수 완료" : "Received",
-    badgeColor: rec ? "#7c3aed" : "#2563eb",
-    title: rec
-      ? (ko ? "계정 복구 요청이 접수되었습니다" : "Your account recovery request has been received")
-      : (ko ? "문의가 접수되었습니다" : "Your request has been received"),
+    badge: appeal ? (ko ? "항소 접수 완료" : "Appeal received") : (ko ? "접수 완료" : "Received"),
+    badgeColor: appeal ? "#b91c1c" : (rec ? "#7c3aed" : "#2563eb"),
+    title: appeal
+      ? (ko ? "계정 정지 항소가 접수되었습니다" : "Your account suspension appeal has been received")
+      : (rec
+        ? (ko ? "계정 복구 요청이 접수되었습니다" : "Your account recovery request has been received")
+        : (ko ? "문의가 접수되었습니다" : "Your request has been received")),
+    introHtml: appeal ? appealRulesHtml + `<p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#334155">${ko ? "항소가 접수되었습니다. 제출하신 해명과 증거를 검토한 뒤 티켓 번호로 결과를 안내해 드립니다." : "Your appeal has been received. We will review your explanation and evidence and reply under the ticket number below."}</p>` : undefined,
     intro: rec
       ? (ko
           ? "계정 복구 요청이 접수되었습니다. 아래 본인 확인 정보를 OpenCard 계정 기록과 대조한 뒤, 회신 이메일로 결과를 안내해 드립니다."
@@ -475,6 +568,7 @@ function buildStatusEmail(t, prevStatus) {
 function buildAdminNewEmail(t) {
   const ko = true;
   const rec = t.category === "account-recovery";
+  const appeal = t.category === "appeal";
   const cat = categoryLabel(t.category, ko);
   const rows = [];
   if (rec && t.recovery) {
@@ -485,6 +579,12 @@ function buildAdminNewEmail(t) {
       ["국가", t.recovery.country],
     );
   }
+  if (appeal && t.appeal) {
+    rows.push(
+      ["정지된 계정 이메일", t.appeal.accountEmail || t.email],
+      ["정지 사유", appealReasonLabel(t.appeal.reasonCode, true) + " (" + (t.appeal.reasonCode || "-") + ")"],
+    );
+  }
   rows.push(
     ["티켓 번호", t.no],
     ["분류", cat],
@@ -493,20 +593,23 @@ function buildAdminNewEmail(t) {
     ["선호 언어", t.lang === "en" ? "English" : "한국어"],
     ["접수 시각", fmtKst(t.createdAt, false)],
   );
+  const appealBlock = appeal ? `<div style="margin:0 0 14px;padding:12px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px"><div style="font-size:12px;font-weight:800;color:#b91c1c;margin-bottom:6px">항소 내용</div><table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">${buildAppealAdminHtml(t)}</table></div>` : "";
   const html = emailShell("ko", {
-    badge: rec ? "계정 복구 요청" : "새 문의",
-    badgeColor: rec ? "#7c3aed" : (t.category === "outage" ? "#dc2626" : "#2563eb"),
-    title: rec ? `새 계정 복구 요청이 접수되었습니다: ${t.subject}` : `새 문의가 접수되었습니다: ${t.subject}`,
-    introHtml: `<div style="margin:0 0 14px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13.5px;line-height:1.7;color:#1e293b">${escNl(t.message)}</div>`,
+    badge: appeal ? "계정 정지 항소" : (rec ? "계정 복구 요청" : "새 문의"),
+    badgeColor: appeal ? "#b91c1c" : (rec ? "#7c3aed" : (t.category === "outage" ? "#dc2626" : "#2563eb")),
+    title: appeal ? `새 계정 정지 항소가 접수되었습니다: ${t.subject}` : (rec ? `새 계정 복구 요청이 접수되었습니다: ${t.subject}` : `새 문의가 접수되었습니다: ${t.subject}`),
+    introHtml: appealBlock + `<div style="margin:0 0 14px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13.5px;line-height:1.7;color:#1e293b">${escNl(t.message)}</div>`,
     bodyRows: rows,
     buttonText: "관리자 콘솔에서 열기",
     buttonUrl: `${SITE_URL}/admin`,
     footNote: "답변은 관리자 콘솔에서 등록하면 접수하신 이메일로 자동 발송됩니다.",
     footerLine: `이 메일은 support.opencard.uk 새 문의 알림으로 ${ADMIN_EMAILS.join(", ")}에 발송되었습니다.`,
   });
-  const subject = rec
-    ? `[OpenCard Support] 새 계정 복구 요청 ${t.no} · ${t.subject}`
-    : `[OpenCard Support] 새 문의 ${t.no} · ${t.subject}`;
+  const subject = appeal
+    ? `[OpenCard Support] 새 계정 정지 항소 ${t.no} · ${t.subject}`
+    : (rec
+      ? `[OpenCard Support] 새 계정 복구 요청 ${t.no} · ${t.subject}`
+      : `[OpenCard Support] 새 문의 ${t.no} · ${t.subject}`);
   const textLines = [subject, ""];
   for (const [k, v] of rows) textLines.push(`${k}: ${v}`);
   textLines.push("", t.message, "", `관리자 콘솔: ${SITE_URL}/admin`);
@@ -677,6 +780,68 @@ async function handleCreateRecovery(request, env) {
     ticket: publicTicket(ticket),
     email: emailResult,
   });
+}
+
+async function handleCreateAppeal(request, env) {
+  let b;
+  try { b = await request.json(); } catch (e) { return json({ ok: false, code: "invalid_body" }, 400); }
+  if (!b || typeof b !== "object") return json({ ok: false, code: "invalid_body" }, 400);
+  if (String(b.website || "").trim()) return json({ ok: false, code: "rejected" }, 400);
+
+  const accountEmail = normalizeEmail(b.accountEmail);
+  const reasonCode = String(b.reasonCode || "").trim();
+  const explanation = String(b.explanation || "").replace(/\r\n/g, "\n").trim().slice(0, MAX_APPEAL_EXPLANATION);
+  const evidenceLinks = String(b.evidenceLinks || "").replace(/\r\n/g, "\n").trim().slice(0, MAX_APPEAL_LINKS);
+  const evidenceDetail = String(b.evidenceDetail || "").replace(/\r\n/g, "\n").trim().slice(0, MAX_APPEAL_EVIDENCE);
+  const lang = b.lang === "en" ? "en" : "ko";
+  const confirmRules = b.confirmRules === true;
+
+  if (!accountEmail) return json({ ok: false, code: "invalid_account_email" }, 400);
+  if (!APPEAL_REASON_BY_ID[reasonCode]) return json({ ok: false, code: "invalid_reason" }, 400);
+  if (explanation.length < 10) return json({ ok: false, code: "explanation_too_short" }, 400);
+  if (evidenceDetail.length < 10) return json({ ok: false, code: "evidence_required" }, 400);
+  if (!confirmRules) return json({ ok: false, code: "rules_not_confirmed" }, 400);
+
+  // 항소 기회는 계정당 단 1회 — 같은 계정의 기존 항소 티켓이 있으면 거절
+  const appealIndexKey = "appeal_idx:" + await sha16(accountEmail);
+  const indexedNo = await env.SUPPORT_KV.get(appealIndexKey, "text");
+  if (indexedNo && parseTicketNo(indexedNo)) {
+    const idxTicket = await getTicket(env, parseTicketNo(indexedNo));
+    if (idxTicket && idxTicket.category === "appeal") {
+      return json({ ok: false, code: "appeal_already_submitted", ticketNo: indexedNo, error: "이미 이 계정으로 항소가 접수되었어요. 항소 기회는 단 한 번뿐입니다." }, 409);
+    }
+  }
+  const existingTickets = await listTickets(env);
+  const existing = existingTickets.find((t) => t && t.category === "appeal" && String((t.appeal && t.appeal.accountEmail) || t.email || "").toLowerCase() === accountEmail);
+  if (existing) return json({ ok: false, code: "appeal_already_submitted", ticketNo: existing.no, error: "이미 이 계정으로 항소가 접수되었어요. 항소 기회는 단 한 번뿐입니다." }, 409);
+
+  const nowMs = Date.now();
+  if (!(await limitTicketRate(env, request, accountEmail))) return json({ ok: false, code: "rate_limited" }, 429);
+  const nowIso = new Date(nowMs).toISOString();
+  const no = await allocateTicketNo(env, nowMs);
+  if (!no) return json({ ok: false, code: "server_error" }, 500);
+
+  const appeal = { accountEmail, reasonCode, reasonLabel: appealReasonLabel(reasonCode, true), explanation, evidenceLinks, evidenceDetail, confirmRules };
+  const ticket = {
+    v: 1,
+    no,
+    name: lang === "en" ? "Account suspension appeal" : "계정 정지 항소",
+    email: accountEmail,
+    category: "appeal",
+    subject: `[계정 정지 항소] ${accountEmail}`.slice(0, MAX_SUBJECT),
+    message: buildAppealMessage(appeal, lang !== "en"),
+    lang,
+    status: "open",
+    createdAt: nowIso,
+    updatedAt: nowIso,
+    statusUpdatedAt: nowIso,
+    replies: [],
+    events: [{ at: nowIso, type: "created", detail: "appeal_submitted" }],
+    appeal,
+  };
+  const emailResult = await storeAndNotifyTicket(env, ticket, accountEmail);
+  try { await env.SUPPORT_KV.put(appealIndexKey, no); } catch (e) { /* best-effort */ }
+  return json({ ok: true, ticket: publicTicket(ticket), email: emailResult });
 }
 
 async function handleLookup(request, env) {
@@ -876,6 +1041,7 @@ async function handleFetch(request, env) {
   }
 
   if (path === "/api/recovery" && method === "POST") return handleCreateRecovery(request, env);
+  if (path === "/api/appeal" && method === "POST") return handleCreateAppeal(request, env);
   if (path === "/api/tickets" && method === "POST") return handleCreateTicket(request, env);
   if (path === "/api/tickets/lookup" && method === "POST") return handleLookup(request, env);
 

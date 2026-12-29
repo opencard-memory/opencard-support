@@ -410,8 +410,18 @@ footer { border-top: 1px solid var(--border); padding: 22px 0 34px; margin-top: 
 
 /* ---------- Account recovery ---------- */
 #recoveryView { display: none; }
+#appealView { display: none; }
 html[data-tab="recovery"] #homeView { display: none; }
 html[data-tab="recovery"] #recoveryView { display: block; }
+html[data-tab="appeal"] #homeView { display: none; }
+html[data-tab="appeal"] #appealView { display: block; }
+.rec-rule-card { border-color: rgba(239, 68, 68, 0.38); background: rgba(239, 68, 68, 0.08); }
+.rec-rule-card h2 { color: #fecaca; }
+.rec-rule-card .rec-list li::marker { color: #f87171; }
+.rec-rule-card .rec-list { color: #fde2e2; font-weight: 600; }
+.ap-confirm-label { display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 10px; background: rgba(239, 68, 68, 0.06); font-size: 13px; line-height: 1.6; color: #fde2e2; cursor: pointer; }
+.ap-confirm-label input { margin-top: 3px; width: 16px; height: 16px; flex: 0 0 auto; }
+#appealForm input[type="checkbox"] { width: auto; }
 .rec-hero::before { background: radial-gradient(560px 240px at 12% 0%, rgba(124, 92, 255, 0.22), transparent 70%); }
 .rec-hero .hero-eyebrow { color: #b8a6ff; }
 .rec-hero .hero-eyebrow::before { background: #b8a6ff; }
