@@ -26,8 +26,8 @@ window.OC_FAQ = {
    "id": "api",
    "name": "OpenCard API · 요금제",
    "nameEn": "OpenCard API · Pricing",
-   "desc": "API 콘솔 · Free/PAYG · 월간 한도와 단가",
-   "descEn": "API console, Free/PAYG plans, limits and rates"
+   "desc": "API 콘솔 · 무료 무제한 · 원클릭 발급",
+   "descEn": "API console, free & unlimited plan, one-click issuance"
   },
   {
    "id": "status",
@@ -558,12 +558,12 @@ window.OC_FAQ = {
    "a": {
     "ko": [
      "① 내 AI 제공자의 API 키 (예: OpenAI Platform, Google AI Studio/Gemini): OpenCard AI Studio 설정에 입력해 내 키로 대화할 때 사용해요. 해당 제공자 사이트에서 발급받습니다.",
-     "② OpenCard API 키(oc_live_...): OpenCard API 게이트웨이(/api/v1/*)를 호출할 때 사용해요. https://cloud.opencard.uk/opencard/api 콘솔에서 로그인 후 발급하며, 계정당 최대 3개이고 전체 키는 발급 직후 한 번만 표시됩니다(서버에는 해시만 저장).",
+     "② OpenCard API 키(oc_live_...): OpenCard API 게이트웨이(/api/v1/*)를 호출할 때 사용해요. https://cloud.opencard.uk/opencard/api 콘솔에서 OpenCard One으로 로그인 후 원클릭으로 발급하며, 계정당 최대 10개이고 전체 키는 발급 직후 한 번만 표시됩니다(서버에는 해시만 저장). Free 요금제도 월간 호출 무제한이에요.",
      "OpenCard API 키를 잃어버렸다면 다시 볼 수 없으니 콘솔에서 새로 발급(재발급)한 뒤 사용하세요."
     ],
     "en": [
      "1) Your AI provider's API key (e.g. OpenAI Platform, Google AI Studio/Gemini): enter it in OpenCard AI Studio settings to chat on your own key. Get it from that provider's site.",
-     "2) OpenCard API key (oc_live_...): used to call the OpenCard API gateway (/api/v1/*). Issue it in the console at https://cloud.opencard.uk/opencard/api. Up to 3 keys per account; the full key is shown only once right after issuing (only a hash is stored).",
+     "2) OpenCard API key (oc_live_...): used to call the OpenCard API gateway (/api/v1/*). Sign in with OpenCard One and issue it in one click at https://cloud.opencard.uk/opencard/api. Up to 10 keys per account; the full key is shown only once right after issuing (only a hash is stored). The Free plan has unlimited monthly calls.",
      "If you lose an OpenCard API key you cannot view it again — issue a new one in the console."
     ]
    },
@@ -645,11 +645,11 @@ window.OC_FAQ = {
    "a": {
     "ko": [
      "API 콘솔은 https://cloud.opencard.uk/opencard/api, 문서는 https://cloud.opencard.uk/opencard/docs 에 있어요. KO/EN 토글을 지원합니다.",
-     "콘솔에서 OpenCard 계정으로 로그인하면 API 키를 최대 3개까지 발급하고 서비스별 활성화를 관리할 수 있어요. 서버에는 키의 SHA-256 해시만 저장되고 전체 키는 발급 때 한 번만 보여요."
+     "콘솔에서 OpenCard One 계정으로 로그인하면 상단의 ‘원클릭 무료 키 발급 + 전체 활성화’ 버튼으로 API 키 발급과 7개 서비스 활성화를 한 번에 끝낼 수 있어요. API 키는 최대 10개까지 발급할 수 있고, 서버에는 키의 SHA-256 해시만 저장되며 전체 키는 발급 때 한 번만 보여요."
     ],
     "en": [
      "The API console is at https://cloud.opencard.uk/opencard/api and the docs are at https://cloud.opencard.uk/opencard/docs, both with KO/EN toggle.",
-     "After signing in with your OpenCard account you can issue up to 3 API keys and toggle services on or off. The server stores only a SHA-256 hash and the full key is shown once at issue time."
+     "After signing in with OpenCard One, the “One-click free key + enable all services” button issues a key and enables all 7 services at once. You can hold up to 10 API keys; the server stores only a SHA-256 hash and the full key is shown once at issue time."
     ]
    },
    "links": [
@@ -674,19 +674,19 @@ window.OC_FAQ = {
    "cat": "api",
    "popular": true,
    "q": {
-    "ko": "Free 요금제와 PAYG 요금제의 차이는 무엇인가요?",
-    "en": "What is the difference between the Free and PAYG plans?"
+    "ko": "OpenCard API 요금제와 한도는 어떻게 되나요?",
+    "en": "What are the OpenCard API plans and limits?"
    },
    "a": {
     "ko": [
-     "Free: 서비스별 월간 한도까지 무료로 사용할 수 있어요. API 키는 최대 3개이고 키당 분당 60회 제한이 있습니다.",
-     "PAYG(종량제): Free 월간 한도까지는 무료이고, 한도를 넘는 사용량만 건당 과금(서비스별 ₩0.5~₩5)돼요. API 키는 무제한 발급할 수 있어요.",
-     "PAYG 전환은 cloud@opencard.uk 로 신청 메일을 보내거나 콘솔 안내를 따라 요청하면 됩니다. 현재 카드 자동 결제는 연동 전이라 초과 사용료 안내·정산은 메일로 진행해요."
+     "Free: 모든 API 서비스를 월간 무제한으로 무료 사용할 수 있어요. 월간 호출 한도가 없고, DDoS 방어를 위한 짧은 시간 제한(API 키당 분당 120회 · 초당 20회, IP당 분당 300회)만 적용돼요.",
+     "API 키는 최대 10개까지 발급할 수 있고, 콘솔의 원클릭 버튼으로 키 발급과 전체 서비스 활성화를 한 번에 끝낼 수 있어요.",
+     "기존 PAYG(종량제) 계정도 Free 개편 이후에는 동일하게 월간 무제한 · 추가 과금 없이 이용돼요. 따로 신청할 필요가 없어요."
     ],
     "en": [
-     "Free: use each service for free up to its monthly limit. You can hold up to 3 API keys, with a 60 requests/minute limit per key.",
-     "PAYG (pay as you go): usage up to the Free monthly limit stays free, and only usage beyond it is billed per call (₩0.5-₩5 depending on the service). API keys are unlimited.",
-     "To switch to PAYG, email cloud@opencard.uk or follow the console notice. Automatic card billing is not connected yet, so overage invoices are arranged by email."
+     "Free: unlimited monthly calls to every API service at no cost. There is no monthly call cap — only short-window DDoS protection limits apply (120 requests/min and 20 requests/sec per API key, 300/min per IP).",
+     "You can hold up to 10 API keys, and the console’s one-click button issues a key and enables all services at once.",
+     "Existing PAYG accounts also get unlimited monthly calls with no overage charges since the Free plan became unlimited. No application needed."
     ]
    }
   },
@@ -695,37 +695,39 @@ window.OC_FAQ = {
    "cat": "api",
    "popular": true,
    "q": {
-    "ko": "서비스별 월간 한도와 초과 단가는 얼마인가요?",
-    "en": "What are the monthly limits and overage rates per service?"
+    "ko": "서비스별 호출 한도와 DDoS 방어 제한은 얼마인가요?",
+    "en": "What are the per-service call limits and DDoS protection limits?"
    },
    "a": {
     "ko": [
-     "Free 월간 한도(초과 시 PAYG 건당 단가):",
+     "Free 월간 호출 한도: 모든 서비스 무제한 (미리 정해진 월간 한도 없음)",
      {
       "ul": [
-       "OpenCard Web Cloud — 월 3,000건 (초과 ₩2/건)",
-       "OpenCard Voice(Seoul Metro TTS) — 월 300건 (초과 ₩5/건)",
-       "OpenCard Metro(Seoul Metro Screen) — 월 5,000건 (초과 ₩0.5/건)",
-       "OpenCard Message — 월 1,000건 (초과 ₩1/건)",
-       "조이고뉴스 2 — 월 5,000건 (초과 ₩0.5/건)",
-       "JEGA TV — 월 5,000건 (초과 ₩0.5/건)"
+       "OpenCard Web Cloud — 무제한",
+       "OpenCard Voice(Seoul Metro TTS) — 무제한",
+       "OpenCard Metro(Seoul Metro Screen) — 무제한",
+       "OpenCard Message — 무제한",
+       "조이고뉴스 2 — 무제한",
+       "JEGA TV — 무제한",
+       "OpenCard One OAuth — 무제한"
       ]
      },
-     "모든 요청에는 키당 분당 60회 제한이 적용되고, 콘솔에서 서비스를 활성화해야 호출할 수 있어요(기본 일부만 활성)."
+     "DDoS 방어용 짧은 시간 제한만 적용돼요: API 키당 분당 120회 · 초당 20회, IP당 분당 300회. 콘솔에서 원클릭으로 전체 서비스를 활성화하거나 서비스별 토글을 켜야 호출할 수 있어요."
     ],
     "en": [
-     "Free monthly limit (PAYG overage rate per call):",
+     "Free monthly call limit: unlimited on every service (no fixed monthly cap)",
      {
       "ul": [
-       "OpenCard Web Cloud — 3,000/month (overage ₩2/call)",
-       "OpenCard Voice (Seoul Metro TTS) — 300/month (overage ₩5/call)",
-       "OpenCard Metro (Seoul Metro Screen) — 5,000/month (overage ₩0.5/call)",
-       "OpenCard Message — 1,000/month (overage ₩1/call)",
-       "Joygo News 2 — 5,000/month (overage ₩0.5/call)",
-       "JEGA TV — 5,000/month (overage ₩0.5/call)"
+       "OpenCard Web Cloud — unlimited",
+       "OpenCard Voice (Seoul Metro TTS) — unlimited",
+       "OpenCard Metro (Seoul Metro Screen) — unlimited",
+       "OpenCard Message — unlimited",
+       "Joygo News 2 — unlimited",
+       "JEGA TV — unlimited",
+       "OpenCard One OAuth — unlimited"
       ]
      },
-     "Every request is limited to 60 per minute per key, and a service must be enabled in the console before you can call it."
+     "Only short-window DDoS protection limits apply: 120 requests/min and 20 requests/sec per API key, 300/min per IP. Enable all services in one click in the console (or toggle services individually) before calling them."
     ]
    }
   },
@@ -775,12 +777,12 @@ window.OC_FAQ = {
     "ko": [
      "401 Unauthorized: 키가 틀렸거나 비활성 상태예요. 콘솔에서 키를 확인하고 필요하면 새로 발급하세요.",
      "403 Forbidden: 서비스가 비활성화되어 있거나 사용 권한이 없는 서비스(예: OpenCard Code는 기업용 AI 관리자 전용)입니다. 콘솔에서 서비스 활성화를 확인하세요.",
-     "429 Too Many Requests: 키당 분당 60회 제한을 넘었어요. 잠시 뒤 재시도하거나 키를 추가 발급하세요(PAYG는 무제한)."
+     "429 Too Many Requests: DDoS 방어용 짧은 시간 제한(키당 분당 120회 · 초당 20회, IP당 분당 300회)을 넘었어요. Retry-After 헤더를 확인하고 잠시 뒤 재시도하세요. 월간 호출 한도는 없어요."
     ],
     "en": [
      "401 Unauthorized: the key is wrong or disabled. Check it in the console and issue a new one if needed.",
      "403 Forbidden: the service is not enabled, or your account isn't allowed to use it (e.g. OpenCard Code is for corporate AI administrators only). Check the service toggles in the console.",
-     "429 Too Many Requests: you passed the 60 requests/minute limit per key. Retry after a moment or issue another key (unlimited on PAYG)."
+     "429 Too Many Requests: you exceeded the short-window DDoS protection limit (120/min · 20/sec per key, 300/min per IP). Check the Retry-After header and try again shortly. There is no monthly call cap."
     ]
    }
   },
